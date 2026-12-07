@@ -1,4 +1,4 @@
-import {chromium,firefox,webkit,expect} from '@playwright/test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';import {examples} from '../../src/examples.js';import {mockAiResponse} from '../../vendor/fragment-kit-v0.4.3/testing/fixtures/mock-ai.mjs';
+import {chromium,firefox,webkit,expect} from '@playwright/test';import assert from 'node:assert/strict';import fs from 'node:fs/promises';import {examples} from '../../src/examples.js';import {mockAiResponse} from '../../vendor/fragment-kit-v0.7.0/testing/fixtures/mock-ai.mjs';
 const browser=await ({chromium,firefox,webkit}[process.env.BROWSER??'chromium']).launch({headless:true});
 const page=await browser.newPage({viewport:{width:1440,height:950},serviceWorkers:'block'});page.setDefaultTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(e.message));
 const code=source=>'```{python}\n'+source+'\n```\n';

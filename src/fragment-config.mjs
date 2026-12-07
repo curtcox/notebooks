@@ -1,4 +1,4 @@
-import * as kit from '../vendor/fragment-kit-v0.4.3/src/index.js';
+import * as kit from '../vendor/fragment-kit-v0.7.0/src/index.js';
 import appConfig from '../fragment-kit.config.json' with {type: 'json'};
 import {normalize} from './model/notebook.js';
 export const config = kit.createConfig(appConfig);

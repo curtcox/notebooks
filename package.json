@@ -7,7 +7,7 @@
     "test": "node --test tests/*.test.js",
     "test:python": "python3 -m unittest discover -s tests -p 'test_*.py'",
     "test:browser": "node tests/browser/all.mjs",
-    "test:contracts": "playwright test --config vendor/fragment-kit-v0.4.3/testing/playwright.config.js",
+    "test:contracts": "playwright test --config vendor/fragment-kit-v0.7.0/testing/playwright.config.js",
     "test:formats": "node scripts/format-fixtures.mjs && python3 tests/cross_tools.py",
     "check": "node scripts/check.mjs",
     "docs": "node scripts/render-docs.mjs",
