@@ -32,7 +32,7 @@ The HashBin return URL must match the canonical address exactly, including the t
 | Language data sharing | Python, SQL and Markdown share the Python worker's namespace. R has its own worker and namespace in v1. Python↔R exchange is a later phase (see Open items). |
 | Editor | Ace (vendored, as in the lineage), one editor per cell, created lazily as cells scroll into view. |
 | Workflow | One branch + PR per phase, merged after CI passes (Fragment Kit's practice). Say so if you'd rather commit directly to `main`, as PythonOnline did initially. |
-| Kit pins | Fragment Kit **v0.4.3** (the release PythonOnline and R ship) vendored at `vendor/fragment-kit-v0.4.3/`; shared workflows at immutable **`@v2`**. A `v3` workflow tag exists upstream; adopt it only after reading its changelog and with an explicit change. |
+| Kit pins | Fragment Kit **v0.7.0** (moved from v0.4.3 on 2026-12-07) vendored at `vendor/fragment-kit-v0.7.0/`; shared workflows at immutable **`@v2`**. A `v3` workflow tag exists upstream; adopt it only after reading its changelog and with an explicit change. |
 | Runtime pins | Pyodide **314.0.7** (CPython 3.14.2) and webR **0.6.0** (R 4.6.0), the same pins and CDN prefixes as PythonOnline and R Online. |
 
 ## What I checked before planning
@@ -112,7 +112,7 @@ gallery.config.mjs
 package.json, package-lock.json   test/maintenance only: playwright, pyodide, webr
 AGENTS.md, README.md, LICENSE, LICENSE-graphvizonline, LICENSE-* (vendor notices)
 ace/                        ace.js, theme, ext-language_tools, mode-{python,r,sql,markdown}
-vendor/fragment-kit-v0.4.3/ immutable kit pin (includes HashBin SDK v0.4.0 + QR encoder)
+vendor/fragment-kit-v0.7.0/ immutable kit pin (HashBin SDK v0.6.0 for Publish, v0.4.0 for the Python sandbox, QR encoder)
 vendor/markdown-it-<ver>/, vendor/katex-<ver>/ (+ fonts), vendor/svg-pan-zoom
 src/
   app.js                    orchestration (shell, URL state, drafts, HashBin, QR, AI)

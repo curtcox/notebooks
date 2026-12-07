@@ -5,7 +5,7 @@ Build-free static browser notebook app. The owner requests direct commits and pu
 ## Contracts
 
 - Follow todo/master_plan.md. Keep implementation status honest; owner setup and external deployments are separate from implementation.
-- Fragment Kit v0.4.3 is immutable. Verify its manifest; shared CI workflows stay @v2.
+- Fragment Kit v0.7.0 is immutable. Verify its manifest; shared CI workflows stay @v2.
 - Pyodide 314.0.7 runs only in a worker inside the SDK v0.4.0 opaque sandbox. No user code in an editor-origin worker. Hide inherited storage, script and nested worker APIs before user code. Stop kills the kernel; ignore messages from prior generations.
 - Preserve Python namespace between cells. Reactive edits debounce 750 ms. Automatic execution is limited to five seconds after package loading. Manual execution offers Stop.
 - Text uses textContent. User HTML uses empty-sandbox iframes with restrictive CSP; SVG uses inert images. Widgets are validated specs rendered by trusted code.
