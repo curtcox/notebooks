@@ -21,7 +21,7 @@
     "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/micropip-0.11.1-py3-none-any.whl": "e2d52886594fd4cd0d0847110a1c34ae0134d3a970eb4496d3b5eb31ee2d8af6"
   },
   "prefix": "notebookonline",
-  "version": "notebookonline-f255544516b5a22e",
+  "version": "notebookonline-21e0e976a8b415a4",
   "assets": [
     "ace/LICENSE",
     "ace/ace.js",
@@ -445,7 +445,7 @@
     "service-worker.js": "953abe70230f2e740e55b977f9951d0fc4d185f438a50540eee73ba9c1a28d3a",
     "src/ai.mjs": "13effede8a6c4887638a8a50779e90dadf6f4e82641ce65611f158660f33d0b1",
     "src/app.css": "1d3ca23d2994e2d8efa311c24486cef92672ae6e389c4c467eea9a8d4b665661",
-    "src/app.js": "9a631d55c2b2aa8ed44ba8e218fa656c7543a751a624502d52657f027c9500a2",
+    "src/app.js": "248529f0aa803ae385f370c4565105ceeab497ea1ff524ada8245e57c4d2a3cd",
     "src/examples.js": "8376e85d4a414f4a82f467295a0ec9d4e1e9d578dd11ebdbcd799af32e633368",
     "src/formats/ipynb.js": "1eb9af5c61f71de373ddca59b4896f3e62803b645d8c9cbc08c018ade1309323",
     "src/formats/marimo.js": "c840bf8445d5b8e1434cad650a0a1e2cd983ea12673864e2049b33a745e45cb5",
