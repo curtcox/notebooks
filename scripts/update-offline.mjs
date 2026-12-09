@@ -1,4 +1,4 @@
-import fs from 'node:fs/promises';import {generateOffline} from '../vendor/fragment-kit-v0.7.0/tools/offline-assets.mjs';import {packagePins} from './package-pins.mjs';
+import fs from 'node:fs/promises';import {generateOffline} from '../vendor/fragment-kit-v0.8.1/tools/offline-assets.mjs';import {packagePins} from './package-pins.mjs';
 const check=process.argv.includes('--check'),packages=await packagePins(),config=JSON.parse(await fs.readFile('offline.config.json','utf8'));
 config.roots??=config.files;
 async function files(entry){const stat=await fs.lstat(entry);if(stat.isSymbolicLink())throw Error('Public assets cannot be symlinks.');if(!stat.isDirectory())return [entry];const result=[];for(const name of (await fs.readdir(entry)).sort()){if(name.startsWith('.')||name==='__pycache__'||name.endsWith('.pyc'))continue;result.push(...await files(entry+'/'+name));}return result;}
