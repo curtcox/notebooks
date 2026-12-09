@@ -21,3 +21,26 @@ Run npm test, npm run test:python, npm run test:browser (BROWSER=firefox/webkit 
 TEST_PACKAGES=1 npm test exercises the pinned Python runtime. npm run test:formats checks real format tools.
 After shipped changes: npm run docs, npm run gallery when examples change, npm run offline, npm run check.
 Never claim deployment without checking the workflow and live page.
+
+## Ecosystem principles
+
+This repository is part of the 256t ecosystem and follows
+[PRINCIPLES.md](https://github.com/curtcox/Tools-for-pages-with-state-in-URL-fragments/blob/main/PRINCIPLES.md).
+Where these instructions and the principles disagree, the principles win unless a deviation below
+says otherwise. Do not add an undeclared deviation: if a task needs one, ask the owner, and record
+it here once approved (PRINCIPLES.md §13).
+
+### Deviations
+
+From the first audit against the default branch on 2026-12-09. Each entry is backed by evidence in
+this repository; rules not yet checked are listed separately. Remove an entry when it is fixed.
+
+- **§5.4 (fleet decision pending)** Opening a link runs the document's code in the sandbox unless the
+  link has `run=0`. This follows Fragment Kit's `run` default (`run: params.get('run') !== '0'` in
+  `core/url-state.js`), which conflicts with §5.4 as written. Plan: the owner decides once for the
+  whole fleet, either to make incoming links wait for an explicit Run or to amend §5.4 to allow
+  sandboxed auto-run.
+  Here this happens when the document's `autorun` setting is on (`src/app.js`).
+
+Not yet audited: §5.5 and §7.2 (ipynb/Quarto/MyST/marimo/percent importers), §7.6, §10.1 (disclosure
+of the Pyodide and package CDN destinations), §11.
