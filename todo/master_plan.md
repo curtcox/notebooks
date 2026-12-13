@@ -535,7 +535,7 @@ jobs:
 
 ## Phases
 
-Each phase is a branch + PR, merged when CI passes, with the README/AGENTS.md updated.
+Tracked in [TASKS.md](../TASKS.md), "Phases". Each phase is a branch + PR, merged when CI passes, with the README/AGENTS.md updated.
 
 1. **Skeleton and deploy.** Vendor Fragment Kit v0.4.3 (`tools/vendor-sync.mjs`), Ace with
    python/r/sql/markdown modes, markdown-it, KaTeX, svg-pan-zoom with licenses. Kit shell, empty
@@ -615,6 +615,8 @@ independent of 5–9 once phase 3 lands.
   `'unsafe-eval'`; approve the `hashbin.org` registry/AI-host PRs; choose this repo's license.
 
 ## Implementation status
+
+What is done and left is tracked in [TASKS.md](../TASKS.md); this section is the implementation record.
 
 2026-11-09: Implementation is underway directly on `main`, as requested by the owner (overriding the phase PR workflow). Original code is MIT. The owner explicitly chose to keep R execution disabled pending a later CSP decision; phase 10 execution is deferred, while R source cells and formats remain supported.
 
