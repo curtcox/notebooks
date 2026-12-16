@@ -26,9 +26,10 @@ From the master plan's "Phases".
 - [x] HashBin and QR polish ^hashbin
   Save stays disabled until registration (`^canonical-launch`).
 - [x] AI assistance ^ai
-- [ ] R kernel ^r-kernel after:webr-csp
+- [-] R kernel ^r-kernel after:webr-csp
   Port R Online's webR adapter, lazy start, `analyze.R` reactive graph for R cells, base graphics capture, `%%R` round-trips, optional R offline cache.
   Prove webR under SDK v0.4.0 (R Online runs it in v0.3.0's sandbox).
+  Owner 2026-12-16 (asked in session): dropped with ^webr-csp; R Online covers R
 - [x] Gallery, docs, offline packages ^gallery
 - [ ] Canonical launch ^canonical-launch
   - [ ] Register the HashBin app ^hashbin-register needs:ops who:curt #external
@@ -38,6 +39,8 @@ From the master plan's "Phases".
 
 ## Owner decisions
 
-- [ ] webR needs CSP `'unsafe-eval'`: approve it for this page, move it to the opaque R frame only, or ship without R ^webr-csp needs:decide who:curt
+- [x] webR needs CSP `'unsafe-eval'`: approve it for this page, move it to the opaque R frame only, or ship without R ^webr-csp needs:decide who:curt done:2026-12-16
   Option (b) needs SDK v0.4.0's sandbox to allow a per-frame policy.
-- [ ] Review the shared workflows' `v3` tag before moving from `v2` ^workflows-v3 needs:decide who:curt
+  Owner 2026-12-16 (asked in session): ship without R; no unsafe-eval
+- [ ] Review the shared workflows' `v3` tag before moving from `v2` ^workflows-v3 needs:js
+  Owner 2026-12-16 (asked in session): go to v6: review the v2 to v6 changes, report anything risky, and move only if CI passes
