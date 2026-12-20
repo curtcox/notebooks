@@ -37,6 +37,36 @@ From the master plan's "Phases".
   - [ ] `hashbin.org` PR for the `notebook` slug and AI host origin, and its approval ^hashbin-pr needs:review who:curt after:hashbin-register
   - [ ] Deploy canonical; live acceptance on both origins: links, CID, QR upload, 360 px, offline reload, Publish approved and cancelled ^live-acceptance needs:ops who:curt after:client-id,hashbin-pr
 
+## Architecture cleanup
+
+From the 2026-12-20 review in [todo/architecture.md](todo/architecture.md): state each constant and
+behaviour once, declaratively, and keep model state behind the model. Each refactor preserves
+behaviour; the full test suite passes before and after.
+
+- [ ] Reformat src/ and scripts/ into readable multi-line style, with no behaviour change ^readable-source needs:js
+- [ ] Cell-kind table: label, namespace, executable, enabled/disabled reason, Ace mode, percent and ipynb mapping; replace the kind lists and kind==='r' checks ^kind-registry needs:js after:readable-source
+- [ ] Format table: id, label, extension, accept, sniff, import, export; derive sniff.js dispatch, the download dialog and the file input accept list ^format-registry needs:js after:readable-source
+- [ ] Policy module for the Pyodide pin and URL, size limits, 750 ms debounce and 5 s automatic limit; pass values to the worker and check package.json agrees ^policy-constants needs:js after:readable-source
+- [ ] Cell status enum and model methods for every state change; settings always pass normalize() ^model-state needs:js after:kind-registry
+- [ ] One owner for 'imports never auto-run' in place of the checks in sniff.js, load(), importers and openLocation ^import-autorun needs:js after:format-registry,model-state
+- [ ] Unify the staleness counters (loadRevision, Scheduler.version, Kernel.generation, Notebook.revision) into a documented scheme ^staleness-tokens needs:js after:model-state
+- [ ] Split src/app.js: kernel-event reducer into the model layer; URL router, dialogs, offline UI and AI wiring into modules ^split-app needs:js after:model-state,policy-constants
+- [ ] Narrow the globalThis.NotebookOnline test hook to a documented test API ^test-hook needs:js after:split-app
+
+## Architecture checks
+
+Tools in `npm run check` and CI that would have flagged the cleanup findings
+([todo/architecture.md](todo/architecture.md), "Checks to prevent recurrence").
+
+- [ ] Survey tools that would have flagged the cleanup findings (formatter, duplication, module boundaries, bypass lint, Python lint); record choices and pins in todo/architecture.md ^arch-tools-survey needs:js
+- [ ] Run npm run check in CI before deploy (test.yml and deploy.yml run tests only) ^check-in-ci needs:js
+- [ ] Formatter check in npm run check ^format-check needs:js after:arch-tools-survey,readable-source
+- [ ] Duplicate code and duplicate literal detection in npm run check, with a threshold ^dup-check needs:js after:arch-tools-survey
+- [ ] Module-boundary rules in npm run check: who may import the kit, write model state, or reach the kernel ^layer-check needs:js after:arch-tools-survey,split-app
+- [ ] Lint rules for bypass patterns: literal kind comparisons, policy literals and model-state writes outside their owners ^bypass-lint needs:js after:arch-tools-survey,kind-registry,policy-constants,model-state
+- [ ] Python lint for src/py/ in npm run test:python or npm run check ^python-lint needs:python after:arch-tools-survey
+- [ ] Document the architecture checks in AGENTS.md Checks, and confirm they gate deploy ^arch-checks-release needs:docs after:check-in-ci,format-check,dup-check,layer-check,bypass-lint,python-lint
+
 ## Owner decisions
 
 - [x] webR needs CSP `'unsafe-eval'`: approve it for this page, move it to the opaque R frame only, or ship without R ^webr-csp needs:decide who:curt done:2026-12-16
