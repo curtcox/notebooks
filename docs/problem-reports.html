@@ -1,0 +1,14 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'"><title>Reporting a problem · Notebook Online</title><link rel="icon" href="../icon.svg"><link rel="stylesheet" href="../src/app.css"></head><body><nav class="guide"><a href="../">Notebook Online</a> · <a href="index.html">Notebook guide</a> · <a href="../gallery.html">Sample gallery</a></nav><main class="guide"><h1>Reporting a problem</h1>
+<p><strong>Report this problem</strong> beside an error, or the report buttons under More, tell the people who run the site what went wrong. Nothing is sent until you have seen it and choose to send it.</p>
+<p>On a site whose owner takes reports, <strong>Report a problem</strong> shows exactly what would be sent:</p>
+<ul>
+<li>the app's version, the page's path, your browser, language and screen size</li>
+<li>the last things you did: “opened a notebook”, “ran cells”, “imported a notebook”, “downloaded”, with the number of cells, the execution mode and the download format</li>
+<li>errors the app itself showed you, and what you write yourself</li>
+</ul>
+<p>Your cells, their output and errors, the program input and the link's contents, which hold the whole notebook, are left out: write a line of them into the note if it matters. Passwords, keys, addresses and telephone numbers are removed. Read the text before you send it, since the app can't know which ordinary words are private.</p>
+<p>The report is encrypted on your device and carried by <a href="https://subetha.us/docs/problem-reports">SubEtha</a>. Only the site's owner, and people and agents they gave a key to, can read it. It is deleted after 30 days unless the page says otherwise. You need no account.</p>
+<p>Elsewhere, including a copy of this app whose owner takes no reports, the buttons open a longer form that you can copy, download or file as a GitHub issue. That form can include the notebook, if you tick it.</p>
+<h2>For the owner of a copy</h2>
+<p>Set <code>feedback.problemReports</code> in <code>fragment-kit.config.json</code> to your own SubEtha topic, its public key and your site's address, then run <code>npm run offline</code>. See <a href="../vendor/fragment-kit-v0.12.0/docs/bug-reports.md">the kit's guide</a>. Without it there is no <strong>Report a problem</strong> button.</p>
+</main><!-- source:a456f58644c71ed95362abfaa852b16b42bc0da361fd8fc3c708f96a82872b95 --></body></html>

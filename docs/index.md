@@ -15,4 +15,5 @@ Notebook Online is a static notebook editor. Python runs locally in WebAssembly,
 - [Sharing, QR and HashBin](sharing.html)
 - [AI assistance](ai.html)
 - [Limits and security](security.html)
+- [Reporting a problem](problem-reports.html)
 - [Offline use](offline.html)

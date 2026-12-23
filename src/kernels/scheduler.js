@@ -11,7 +11,7 @@ export function buildGraph(cells, analyses) {
 }
 export function descendants(graph,ids){const result=new Set(ids);for(const id of result)for(const child of graph.nodes.get(id)?.children??[])result.add(child);return result;}
 export class Scheduler {
- constructor({model,kernel,onChange=()=>{},onStatus=()=>{},timers=globalThis}){Object.assign(this,{model,kernel,onChange,onStatus,timers});this.version=0;this.previousDefs=new Map();this.graph={nodes:new Map(),errors:new Map(),order:[]};this.busy=false;this.stateEvents=new Set();this.editedAffected=new Set();}
+ constructor({model,kernel,onChange=()=>{},onStatus=()=>{},onDone=()=>{},timers=globalThis}){Object.assign(this,{model,kernel,onChange,onStatus,onDone,timers});this.version=0;this.previousDefs=new Map();this.graph={nodes:new Map(),errors:new Map(),order:[]};this.busy=false;this.stateEvents=new Set();this.editedAffected=new Set();}
  async analyze(){const revision=this.model.revision,cells=[...this.model.cells];const analyses=cells.some(c=>['python','sql'].includes(c.kind))?await this.kernel.analyze(cells):cells.map(()=>({defs:[],refs:[],deletes:[]}));if(revision!==this.model.revision)throw Error('Notebook changed during analysis.');this.graph=buildGraph(cells,analyses);cells.forEach((cell,i)=>{cell.analysis=analyses[i];cell.error=this.model.settings.mode==='reactive'?this.graph.errors.get(cell.id):undefined;if(cell.error)cell.status='error';this.onChange(cell.id);});return this.graph;}
  mark(ids){for(const id of descendants(this.graph,ids)){const cell=this.model.cells.find(c=>c.id===id);if(cell){cell.status='stale';this.onChange(id);}}}
  edit(id,{auto=true}={}){this.timers.clearTimeout(this.debounce);this.version++;if(this.busy)this.stop('Notebook changed — kernel restarted.');if(id){for(const affected of descendants(this.graph,[id]))this.editedAffected.add(affected);this.mark([id]);}this.debounce=this.timers.setTimeout(()=>{this.refresh(id,auto).catch(error=>this.onStatus(error.message));},750);}
@@ -46,7 +46,7 @@ export class Scheduler {
     cell.executionCount=result.executionCount;cell.status=result.ok?(result.stopped?'stopped':'ok'):'error';cell.error=result.error;this.previousDefs.set(cell.id,cell.analysis?.defs??[]);if(!result.ok||result.stopped)failed.add(cell.id);this.onChange(cell.id);
     if(!reactive&&cell.analysis){for(const other of this.model.cells)if(other!==cell&&other.analysis?.refs.some(ref=>cell.analysis.defs.includes(ref))&&other.status==='ok'){other.status='possibly stale';this.onChange(other.id);}}
    }
-   this.onStatus('Ready');
+   this.onDone({mode:this.model.settings.mode,cells:wanted.size,failed:failed.size,automatic});this.onStatus('Ready');
   }catch(error){if(version===this.version){if(this.current){this.current.status='error';this.current.error=error.message;this.onChange(this.current.id);}this.onStatus(error.message);}}
   finally{if(version===this.version){this.clearLimit();this.current=null;this.busy=false;this.automatic=false;}}
  }
