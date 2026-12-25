@@ -58,7 +58,7 @@ behaviour; the full test suite passes before and after.
 Tools in `npm run check` and CI that would have flagged the cleanup findings
 ([todo/architecture.md](todo/architecture.md), "Checks to prevent recurrence").
 
-- [ ] Survey tools that would have flagged the cleanup findings (formatter, duplication, module boundaries, bypass lint, Python lint); record choices and pins in todo/architecture.md ^arch-tools-survey needs:js
+- [/] Survey tools that would have flagged the cleanup findings (formatter, duplication, module boundaries, bypass lint, Python lint); record choices and pins in todo/architecture.md ^arch-tools-survey needs:js who:claude
 - [x] Run npm run check in CI before deploy (test.yml and deploy.yml run tests only) ^check-in-ci needs:js who:claude done:2026-12-24
   Already so: the shared test.yml@v2 unit job runs npm run check, and deploy.yml's deploy needs that job. Seen in the log of run 51427535473. Finding 11 in todo/architecture.md corrected
 - [ ] Formatter check in npm run check ^format-check needs:js after:arch-tools-survey,readable-source
