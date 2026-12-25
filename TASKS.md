@@ -34,7 +34,9 @@ From the master plan's "Phases".
 - [ ] Canonical launch ^canonical-launch
   - [ ] Register the HashBin app ^hashbin-register needs:ops who:curt #external
     REST and MCP registration are live and need apps:register (checked 2026-12-24). Left: an API key from hashbin.org/api-keys-create.html with apps:register and origin https://notebook.hashbin.page, then hashbin.org scripts/register-app.mjs --name 'Notebook Online' --redirect https://notebook.hashbin.page/
-  - [ ] Fill in the client ID ^client-id after:hashbin-register
+    Registered by Curt 2026-12-24 as app_ea82ec01-60c7-4075-bfbd-751e20c1c631; HashBin's public /api/publish/app confirms the name and return URL. Ready for Curt to tick
+  - [/] Fill in the client ID ^client-id after:hashbin-register who:claude
+    Claimed with --force: ^hashbin-register is Curt's to tick, but Curt registered the app on 2026-12-24 and HashBin's /api/publish/app confirms app_ea82ec01-60c7-4075-bfbd-751e20c1c631 for https://notebook.hashbin.page/ only
   - [ ] `hashbin.org` PR for the `notebook` slug and AI host origin, and its approval ^hashbin-pr needs:review who:curt after:hashbin-register
   - [ ] Deploy canonical; live acceptance on both origins: links, CID, QR upload, 360 px, offline reload, Publish approved and cancelled ^live-acceptance needs:ops who:curt after:client-id,hashbin-pr
 
