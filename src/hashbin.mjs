@@ -1,6 +1,6 @@
 import {kit, config, type} from './fragment-config.mjs';
 import {loadContent} from '../vendor/fragment-kit-v0.12.1/src/core/content.js';
-import {importNotebook, sniff} from './formats/sniff.js';
+import {importNotebook, sniff} from './formats/formats.js';
 export class NotebookStore extends kit.HashBinStore {
   constructor({kernel, ...options} = {}) {
     super({config, type, ...options});

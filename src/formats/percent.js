@@ -84,7 +84,6 @@ export function exportPercent(model) {
         })
         .join('\n\n') +
       '\n',
-    extension: 'py',
     report: r,
   };
 }

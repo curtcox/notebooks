@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Notebook} from '../src/model/notebook.js';
-import {importNotebook, sniff} from '../src/formats/sniff.js';
+import {ACCEPT, EXPORTS, exportNotebook, importNotebook, sniff} from '../src/formats/formats.js';
 import {importIpynb, exportIpynb} from '../src/formats/ipynb.js';
 import {importPercent, exportPercent} from '../src/formats/percent.js';
 import {importQuarto, exportQuarto} from '../src/formats/quarto-myst.js';
@@ -113,4 +113,50 @@ test('editing an attachment cell preserves the edit and SQL magic output names r
   const value = structuredClone(fixture);
   value.cells[2].source = '%%sql totals\nselect 1';
   assert.equal(importIpynb(value).cells[2].options.output, 'totals');
+});
+
+test('one table gives the download menu, the file picker and the file names', async () => {
+  assert.deepEqual(
+    EXPORTS.map(format => format.id),
+    ['ipynb', 'quarto', 'myst', 'percent', 'marimo'],
+  );
+  assert.deepEqual(new Set(ACCEPT.split(',')), new Set(['.ipynb', '.py', '.qmd', '.md', '.json']));
+  const model = new Notebook({src: '# Hello\n\n```{python}\nx = 1\n```\n'});
+  const extensions = [];
+  for (const id of ['ipynb', 'quarto', 'myst', 'percent']) {
+    const exported = await exportNotebook(model, id);
+    extensions.push(exported.extension);
+    assert.equal(sniff(exported.source), id);
+  }
+  assert.deepEqual(extensions, ['ipynb', 'qmd', 'md', 'py']);
+});
+test('a saved envelope imports with Auto-run off, and other envelopes are refused', async () => {
+  const envelope = {
+    format: 'hashbin-diagram',
+    version: 1,
+    type: 'notebook',
+    src: '# Hello',
+    notebook: {mode: 'reactive', autorun: true, stdin: ''},
+  };
+  const imported = await importNotebook(JSON.stringify(envelope));
+  assert.equal(imported.doc.notebook.autorun, false);
+  assert.equal(imported.doc.src, '# Hello');
+  await assert.rejects(
+    importNotebook(JSON.stringify({...envelope, type: 'diagram'})),
+    /Unsupported document/,
+  );
+});
+test('marimo files go through the Python parser', async () => {
+  const kernel = {
+    request: async (action, {source}) => ({
+      cells: [{kind: 'python', source, options: {}}],
+      converted: [],
+      dropped: [],
+    }),
+  };
+  const source = 'import marimo\n@app.cell\ndef _(): pass';
+  const imported = await importNotebook(source, {kernel});
+  assert.equal(imported.doc.notebook.autorun, false);
+  assert.equal(imported.cells[0].source, source);
+  await assert.rejects(importNotebook(source), /Python parser is required/);
 });

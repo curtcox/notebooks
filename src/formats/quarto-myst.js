@@ -68,5 +68,5 @@ export function exportQuarto(model, {myst = false} = {}) {
   if (Object.keys(model.metadata ?? {}).length) r.dropped.push('Jupyter-specific metadata.');
   if (model.settings.stdin)
     r.dropped.push('Program input (use a share link or .ipynb to retain it).');
-  return {source, report: r, extension: myst ? 'md' : 'qmd'};
+  return {source, report: r};
 }

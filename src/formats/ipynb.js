@@ -168,6 +168,5 @@ export function exportIpynb(model, {outputs = true} = {}) {
   return {
     source: JSON.stringify({nbformat: 4, nbformat_minor: 5, metadata, cells}, null, 2) + '\n',
     report: r,
-    extension: 'ipynb',
   };
 }

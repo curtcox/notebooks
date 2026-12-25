@@ -7,7 +7,7 @@ import {examples} from './examples.js';
 import {PythonClient} from './kernels/python-client.js';
 import {Scheduler} from './kernels/scheduler.js';
 import {renderWidget} from './ui/widgets.js';
-import {importNotebook, exportNotebook} from './formats/sniff.js';
+import {ACCEPT, EXPORTS, importNotebook, exportNotebook} from './formats/formats.js';
 import {showReport} from './formats/report.js';
 import {NotebookStore} from './hashbin.mjs';
 import {mountAi, handleAiCallback} from './ai.mjs';
@@ -500,6 +500,7 @@ async function openFile(file) {
     status(error.message);
   }
 }
+$('file-open').accept = ACCEPT;
 $('file-open').onchange = () => {
   void openFile($('file-open').files[0]);
   $('file-open').value = '';
@@ -558,13 +559,7 @@ include.id = 'include-outputs';
 const includeLabel = document.createElement('label');
 includeLabel.append(include, document.createTextNode('Include current outputs in .ipynb'));
 downloadDialog.body.append(includeLabel);
-for (const [format, label] of [
-  ['ipynb', 'Jupyter .ipynb'],
-  ['quarto', 'Quarto .qmd'],
-  ['myst', 'MyST .md'],
-  ['percent', 'Jupytext percent .py'],
-  ['marimo', 'marimo .py'],
-]) {
+for (const {id: format, label} of EXPORTS) {
   const b = document.createElement('button');
   b.id = 'download-' + format;
   b.textContent = label;

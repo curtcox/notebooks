@@ -47,8 +47,9 @@ behaviour; the full test suite passes before and after.
   Prettier 3.10.3 and Ruff 0.17.8 (src/py), tests included. Syntax trees of all 44 JS and 9 Python files match the previous commit; unit, Python and Chromium tests pass; gallery previews differ only by timestamps and ids, so they were kept
 - [x] Cell-kind table: label, namespace, executable, enabled/disabled reason, Ace mode, percent and ipynb mapping; replace the kind lists and kind==='r' checks ^kind-registry needs:js after:readable-source who:claude done:2026-12-24
   src/model/cell-kinds.js states label, language, Ace mode, magic, kernelspec and disabled reason; every consumer reads it. ESLint (new, in npm run check) refuses literal kind comparisons. Visible changes: the menu says SQL, not Sql, and all R messages use one wording
-- [/] Format table: id, label, extension, accept, sniff, import, export; derive sniff.js dispatch, the download dialog and the file input accept list ^format-registry needs:js after:readable-source who:claude
-- [ ] Policy module for the Pyodide pin and URL, size limits, 750 ms debounce and 5 s automatic limit; pass values to the worker and check package.json agrees ^policy-constants needs:js after:readable-source
+- [x] Format table: id, label, extension, accept, sniff, import, export; derive sniff.js dispatch, the download dialog and the file input accept list ^format-registry needs:js after:readable-source who:claude done:2026-12-24
+  src/formats/formats.js states label, extension, sniffer, importer and exporter; the download menu and the file picker's accept list read it. sniff.js is gone
+- [/] Policy module for the Pyodide pin and URL, size limits, 750 ms debounce and 5 s automatic limit; pass values to the worker and check package.json agrees ^policy-constants needs:js after:readable-source who:claude
 - [ ] Cell status enum and model methods for every state change; settings always pass normalize() ^model-state needs:js after:kind-registry
 - [ ] One owner for 'imports never auto-run' in place of the checks in sniff.js, load(), importers and openLocation ^import-autorun needs:js after:format-registry,model-state
 - [ ] Unify the staleness counters (loadRevision, Scheduler.version, Kernel.generation, Notebook.revision) into a documented scheme ^staleness-tokens needs:js after:model-state
