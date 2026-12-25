@@ -73,7 +73,7 @@ Tools in `npm run check` and CI that would have flagged the cleanup findings
   Already so: the shared test.yml@v2 unit job runs npm run check, and deploy.yml's deploy needs that job. Seen in the log of run 51427535473. Finding 11 in todo/architecture.md corrected
 - [x] Formatter check in npm run check ^format-check needs:js after:arch-tools-survey,readable-source who:claude done:2026-12-24
   npm run check starts with prettier --check over src, scripts, tests and the root modules; CI runs it before deploy
-- [ ] Duplicate code and duplicate literal detection in npm run check, with a threshold ^dup-check needs:js after:arch-tools-survey
+- [/] Duplicate code and duplicate literal detection in npm run check, with a threshold ^dup-check needs:js after:arch-tools-survey who:claude
 - [x] Module-boundary rules in npm run check: who may import the kit, write model state, or reach the kernel ^layer-check needs:js after:arch-tools-survey,split-app who:claude done:2026-12-24
   eslint.config.mjs LAYERS: what each folder may not import; tried on 13 pretend files
 - [x] Lint rules for bypass patterns: literal kind comparisons, policy literals and model-state writes outside their owners ^bypass-lint needs:js after:arch-tools-survey,kind-registry,policy-constants,model-state who:claude done:2026-12-24
