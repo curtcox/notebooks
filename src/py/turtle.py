@@ -1,4 +1,5 @@
 """A small original, recording turtle implementation for Python Online (no Tk)."""
+
 import math
 
 MAX_COMMANDS = 200_000
@@ -15,11 +16,20 @@ def _reset(emit=None):
 
 def _finish():
     if _screen and _screen.commands:
-        _emit({'type': 'turtle', 'commands': _screen.commands, 'width': _screen.width, 'height': _screen.height})
+        _emit(
+            {
+                "type": "turtle",
+                "commands": _screen.commands,
+                "width": _screen.width,
+                "height": _screen.height,
+            }
+        )
 
 
 def _unsupported(*args, **kwargs):
-    raise NotImplementedError('Turtle event APIs are unavailable in Python Online. See docs/turtle.html (use loops to draw).')
+    raise NotImplementedError(
+        "Turtle event APIs are unavailable in Python Online. See docs/turtle.html (use loops to draw)."
+    )
 
 
 class _Screen:
@@ -27,13 +37,13 @@ class _Screen:
         self.commands = []
         self.width, self.height = 800, 600
         self._mode, self._tracer, self._delay = 1.0, 1, 10
-        self._bg = 'white'
+        self._bg = "white"
 
     def record(self, command):
         if len(self.commands) >= MAX_COMMANDS:
-            raise RuntimeError('Turtle command limit (200,000) reached.')
+            raise RuntimeError("Turtle command limit (200,000) reached.")
         if not self.commands:
-            _emit({'type': 'turtle-start'})
+            _emit({"type": "turtle-start"})
         self.commands.append(command)
 
     def color(self, values):
@@ -41,16 +51,16 @@ class _Screen:
             return values[0]
         values = values[0] if len(values) == 1 else values
         if len(values) != 3:
-            raise ValueError('Expected a color name or three RGB components.')
+            raise ValueError("Expected a color name or three RGB components.")
         if any(not 0 <= v <= self._mode for v in values):
-            raise ValueError('Color components are outside colormode range.')
-        return '#%02x%02x%02x' % tuple(round(v / self._mode * 255) for v in values)
+            raise ValueError("Color components are outside colormode range.")
+        return "#%02x%02x%02x" % tuple(round(v / self._mode * 255) for v in values)
 
     def bgcolor(self, *args):
         if not args:
             return self._bg
         self._bg = self.color(args)
-        self.record({'op': 'bg', 'color': self._bg})
+        self.record({"op": "bg", "color": self._bg})
 
     def setup(self, width=800, height=600, **kwargs):
         self.width, self.height = int(width), int(height)
@@ -69,7 +79,7 @@ class _Screen:
         if n is None:
             return self._tracer
         self._tracer = n
-        self.record({'op': 'speed', 'value': 0 if not n else 6})
+        self.record({"op": "speed", "value": 0 if not n else 6})
         if delay is not None:
             self._delay = delay
 
@@ -85,7 +95,7 @@ class _Screen:
         if value is None:
             return self._mode
         if value not in (1.0, 255):
-            raise ValueError('colormode must be 1.0 or 255')
+            raise ValueError("colormode must be 1.0 or 255")
         self._mode = value
 
     onclick = onkey = onkeypress = onkeyrelease = ontimer = listen = _unsupported
@@ -100,11 +110,11 @@ def Screen():
 
 
 class Turtle:
-    def __init__(self, shape='classic', visible=True):
+    def __init__(self, shape="classic", visible=True):
         self.screen = Screen()
         self._x = self._y = self._heading = 0.0
         self._down, self._visible = True, visible
-        self._pencolor = self._fillcolor = 'black'
+        self._pencolor = self._fillcolor = "black"
         self._width, self._speed, self._shape = 1, 6, shape
         self._fill = None
         self._stamp = 0
@@ -112,9 +122,20 @@ class Turtle:
     def _move(self, x, y):
         x, y = float(x), float(y)
         if not math.isfinite(x) or not math.isfinite(y):
-            raise ValueError('Turtle coordinates must be finite.')
+            raise ValueError("Turtle coordinates must be finite.")
         if self._down:
-            self.screen.record({'op': 'line', 'x1': self._x, 'y1': self._y, 'x2': x, 'y2': y, 'color': self._pencolor, 'width': self._width, 'speed': self._speed if self.screen._tracer else 0})
+            self.screen.record(
+                {
+                    "op": "line",
+                    "x1": self._x,
+                    "y1": self._y,
+                    "x2": x,
+                    "y2": y,
+                    "color": self._pencolor,
+                    "width": self._width,
+                    "speed": self._speed if self.screen._tracer else 0,
+                }
+            )
         if self._fill is not None:
             self._fill.append([x, y])
         self._x, self._y = x, y
@@ -224,7 +245,7 @@ class Turtle:
 
     def end_fill(self):
         if self._fill is not None:
-            command = {'op': 'fill', 'points': self._fill, 'color': self._fillcolor}
+            command = {"op": "fill", "points": self._fill, "color": self._fillcolor}
             self.screen.record(command)
             self.screen.commands.insert(self._fill_index, self.screen.commands.pop())
             self._fill = None
@@ -233,29 +254,60 @@ class Turtle:
         return self._fill is not None
 
     def dot(self, size=None, *color):
-        self.screen.record({'op': 'dot', 'x': self._x, 'y': self._y, 'size': size or max(self._width + 4, 2 * self._width), 'color': self.screen.color(color) if color else self._pencolor})
+        self.screen.record(
+            {
+                "op": "dot",
+                "x": self._x,
+                "y": self._y,
+                "size": size or max(self._width + 4, 2 * self._width),
+                "color": self.screen.color(color) if color else self._pencolor,
+            }
+        )
 
-    def write(self, arg, move=False, align='left', font=('Arial', 12, 'normal')):
-        self.screen.record({'op': 'text', 'x': self._x, 'y': self._y, 'text': str(arg), 'align': align, 'font': list(font), 'color': self._pencolor})
+    def write(self, arg, move=False, align="left", font=("Arial", 12, "normal")):
+        self.screen.record(
+            {
+                "op": "text",
+                "x": self._x,
+                "y": self._y,
+                "text": str(arg),
+                "align": align,
+                "font": list(font),
+                "color": self._pencolor,
+            }
+        )
         if move:
-            self.teleport(self._x + len(str(arg)) * float(font[1]) * .6, self._y)
+            self.teleport(self._x + len(str(arg)) * float(font[1]) * 0.6, self._y)
 
     def stamp(self):
         self._stamp += 1
-        self.screen.record({'op': 'stamp', 'id': self._stamp, 'x': self._x, 'y': self._y, 'heading': self._heading, 'shape': self._shape, 'color': self._fillcolor, 'stroke': self._pencolor})
+        self.screen.record(
+            {
+                "op": "stamp",
+                "id": self._stamp,
+                "x": self._x,
+                "y": self._y,
+                "heading": self._heading,
+                "shape": self._shape,
+                "color": self._fillcolor,
+                "stroke": self._pencolor,
+            }
+        )
         return self._stamp
 
     def speed(self, value=None):
         if value is None:
             return self._speed
-        self._speed = {'fastest': 0, 'fast': 10, 'normal': 6, 'slow': 3, 'slowest': 1}.get(value, value)
-        self.screen.record({'op': 'speed', 'value': self._speed})
+        self._speed = {"fastest": 0, "fast": 10, "normal": 6, "slow": 3, "slowest": 1}.get(
+            value, value
+        )
+        self.screen.record({"op": "speed", "value": self._speed})
 
     def shape(self, name=None):
         if name is None:
             return self._shape
-        if name not in ('classic', 'arrow', 'turtle', 'circle', 'square', 'triangle'):
-            raise ValueError('Unsupported turtle shape: ' + str(name))
+        if name not in ("classic", "arrow", "turtle", "circle", "square", "triangle"):
+            raise ValueError("Unsupported turtle shape: " + str(name))
         self._shape = name
 
     def hideturtle(self):
@@ -317,10 +369,27 @@ def _bind(name):
 
 
 for _name in dir(Turtle):
-    if not _name.startswith('_'):
+    if not _name.startswith("_"):
         globals()[_name] = _bind(_name)
-for _name in ('bgcolor', 'title', 'setup', 'screensize', 'tracer', 'update', 'colormode', 'delay', 'onclick', 'onkey', 'onkeypress', 'onkeyrelease', 'ontimer', 'listen'):
-    globals()[_name] = (lambda name: lambda *args, **kwargs: getattr(Screen(), name)(*args, **kwargs))(_name)
+for _name in (
+    "bgcolor",
+    "title",
+    "setup",
+    "screensize",
+    "tracer",
+    "update",
+    "colormode",
+    "delay",
+    "onclick",
+    "onkey",
+    "onkeypress",
+    "onkeyrelease",
+    "ontimer",
+    "listen",
+):
+    globals()[_name] = (
+        lambda name: lambda *args, **kwargs: getattr(Screen(), name)(*args, **kwargs)
+    )(_name)
 
 
 def done():

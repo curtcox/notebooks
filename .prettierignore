@@ -1,0 +1,5 @@
+# Only the sources named in the "format" script are formatted. Generated files keep their
+# generator's layout.
+src/examples.js
+scripts/remote-hashes.json
+tests/fixtures/

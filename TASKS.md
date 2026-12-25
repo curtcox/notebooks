@@ -43,7 +43,8 @@ From the 2026-12-20 review in [todo/architecture.md](todo/architecture.md): stat
 behaviour once, declaratively, and keep model state behind the model. Each refactor preserves
 behaviour; the full test suite passes before and after.
 
-- [/] Reformat src/ and scripts/ into readable multi-line style, with no behaviour change ^readable-source needs:js who:claude
+- [x] Reformat src/ and scripts/ into readable multi-line style, with no behaviour change ^readable-source needs:js who:claude done:2026-12-24
+  Prettier 3.10.3 and Ruff 0.17.8 (src/py), tests included. Syntax trees of all 44 JS and 9 Python files match the previous commit; unit, Python and Chromium tests pass; gallery previews differ only by timestamps and ids, so they were kept
 - [ ] Cell-kind table: label, namespace, executable, enabled/disabled reason, Ace mode, percent and ipynb mapping; replace the kind lists and kind==='r' checks ^kind-registry needs:js after:readable-source
 - [ ] Format table: id, label, extension, accept, sniff, import, export; derive sniff.js dispatch, the download dialog and the file input accept list ^format-registry needs:js after:readable-source
 - [ ] Policy module for the Pyodide pin and URL, size limits, 750 ms debounce and 5 s automatic limit; pass values to the worker and check package.json agrees ^policy-constants needs:js after:readable-source
@@ -69,6 +70,7 @@ Tools in `npm run check` and CI that would have flagged the cleanup findings
 - [ ] Python lint for src/py/ in npm run test:python or npm run check ^python-lint needs:python after:arch-tools-survey
 - [ ] Document the architecture checks in AGENTS.md Checks, and confirm they gate deploy ^arch-checks-release needs:docs after:check-in-ci,format-check,dup-check,layer-check,bypass-lint,python-lint
 - [ ] Update test tools with security alerts: marimo to 0.23.15 or later in tests/requirements.txt, and ws through npm audit fix ^dev-dep-alerts needs:python
+- [ ] Make gallery renders repeatable: fixed matplotlib date and SVG id salt, and no object address in the marimo preview ^gallery-repeatable needs:js
 
 ## Owner decisions
 

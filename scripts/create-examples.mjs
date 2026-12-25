@@ -1,6 +1,12 @@
 import fs from 'node:fs/promises';
-const entries=[
- ['welcome','Welcome to Notebook Online','Markdown, Python and reactive dependencies.','getting-started',['Python','Reactive'],`# Welcome to Notebook Online
+const entries = [
+  [
+    'welcome',
+    'Welcome to Notebook Online',
+    'Markdown, Python and reactive dependencies.',
+    'getting-started',
+    ['Python', 'Reactive'],
+    `# Welcome to Notebook Online
 
 A little code. A notebook you can take anywhere. Change a value, then share the link.
 
@@ -15,8 +21,15 @@ x * 2
 ## Follow the dependencies
 
 **Reactive** mode follows names, even when cells are out of order. **Linear** mode runs cells when you ask.
-`],
- ['slider-plot','A slider, a curve','A native slider drives a matplotlib figure.','widgets',['Python','Widgets'],`# A slider, a curve
+`,
+  ],
+  [
+    'slider-plot',
+    'A slider, a curve',
+    'A native slider drives a matplotlib figure.',
+    'widgets',
+    ['Python', 'Widgets'],
+    `# A slider, a curve
 
 Change the frequency. Cells that use the slider rerun automatically.
 
@@ -34,8 +47,15 @@ plt.plot(x, np.sin(frequency.value * x), color="#225b50")
 plt.title(f"Frequency: {frequency.value}")
 plt.show()
 \`\`\`
-`],
- ['linear','Execution order matters','Manual execution counts, shared state and restart.','execution',['Python','Linear'],`---
+`,
+  ],
+  [
+    'linear',
+    'Execution order matters',
+    'Manual execution counts, shared state and restart.',
+    'execution',
+    ['Python', 'Linear'],
+    `---
 notebook-online:
   mode: linear
 ---
@@ -52,8 +72,15 @@ count = 0
 count += 1
 count
 \`\`\`
-`],
- ['pandas','A small data exploration','Explore a pandas table and summary statistics.','python',['Python','Data'],`# A small data exploration
+`,
+  ],
+  [
+    'pandas',
+    'A small data exploration',
+    'Explore a pandas table and summary statistics.',
+    'python',
+    ['Python', 'Data'],
+    `# A small data exploration
 
 A dataframe is available to Python and SQL in the same kernel.
 
@@ -66,8 +93,15 @@ sales
 \`\`\`{python}
 sales.describe()
 \`\`\`
-`],
- ['sql','SQL meets Python','Query a Python dataframe with DuckDB, then plot it.','sql',['Python','SQL'],`# SQL meets Python
+`,
+  ],
+  [
+    'sql',
+    'SQL meets Python',
+    'Query a Python dataframe with DuckDB, then plot it.',
+    'sql',
+    ['Python', 'SQL'],
+    `# SQL meets Python
 
 The SQL result is bound to a Python name with the output option.
 
@@ -86,8 +120,15 @@ import matplotlib.pyplot as plt
 plt.bar(totals["city"], totals["total"], color="#225b50")
 plt.show()
 \`\`\`
-`],
- ['polars','A SQL join with Polars','Join two Polars frames through DuckDB.','sql',['Python','SQL','Data'],`# A SQL join with Polars
+`,
+  ],
+  [
+    'polars',
+    'A SQL join with Polars',
+    'Join two Polars frames through DuckDB.',
+    'sql',
+    ['Python', 'SQL', 'Data'],
+    `# A SQL join with Polars
 
 DuckDB reads registered pandas, Polars and Arrow tables.
 
@@ -101,8 +142,15 @@ results = pl.DataFrame({"id": [1, 2], "score": [95, 98]})
 #| output: joined
 select name, score from people join results using(id) order by name
 \`\`\`
-`],
- ['form','Choose a table slice','A submitted form filters a dataframe.','widgets',['Python','Widgets'],`# Choose a table slice
+`,
+  ],
+  [
+    'form',
+    'Choose a table slice',
+    'A submitted form filters a dataframe.',
+    'widgets',
+    ['Python', 'Widgets'],
+    `# Choose a table slice
 
 Choose a fruit and submit. Widgets use native controls; worker HTML is never inserted into the editor.
 
@@ -117,8 +165,15 @@ import pandas as pd
 fruit = pd.DataFrame({"name": ["apple", "pear", "plum"], "price": [2, 3, 4]})
 fruit[fruit["name"] == choice.value]
 \`\`\`
-`],
- ['math','Words, tables and equations','Markdown and KaTeX without executable markup.','markdown',['Markdown'],`# Words, tables and equations
+`,
+  ],
+  [
+    'math',
+    'Words, tables and equations',
+    'Markdown and KaTeX without executable markup.',
+    'markdown',
+    ['Markdown'],
+    `# Words, tables and equations
 
 Inline math: $e^{i\\pi} + 1 = 0$.
 
@@ -138,8 +193,15 @@ $$
 # A plain fence is display-only.
 print("This does not run")
 \`\`\`
-`],
- ['r-summary','R data and graphics','R source is retained; execution awaits CSP approval.','r',['R'],`# R data and graphics
+`,
+  ],
+  [
+    'r-summary',
+    'R data and graphics',
+    'R source is retained; execution awaits CSP approval.',
+    'r',
+    ['R'],
+    `# R data and graphics
 
 R execution is disabled by the owner in this build. Source still imports and exports without being executed.
 
@@ -148,8 +210,15 @@ values <- data.frame(x = 1:5, y = c(2, 4, 5, 8, 11))
 summary(values)
 plot(values$x, values$y, type = "b")
 \`\`\`
-`],
- ['two-languages','Two languages, two namespaces','Python runs; R is preserved pending approval.','r',['Python','R'],`# Two languages, two namespaces
+`,
+  ],
+  [
+    'two-languages',
+    'Two languages, two namespaces',
+    'Python runs; R is preserved pending approval.',
+    'r',
+    ['Python', 'R'],
+    `# Two languages, two namespaces
 
 Python and R have separate namespaces. There is no implicit data exchange. R execution is disabled in this build.
 
@@ -162,8 +231,15 @@ message
 message <- "Hello from R"
 message
 \`\`\`
-`],
- ['jupyter','From a Jupyter notebook','An imported fixture with a retained output.','formats',['Formats','Linear'],`---
+`,
+  ],
+  [
+    'jupyter',
+    'From a Jupyter notebook',
+    'An imported fixture with a retained output.',
+    'formats',
+    ['Formats', 'Linear'],
+    `---
 notebook-online:
   mode: linear
 ---
@@ -176,8 +252,15 @@ Open the .ipynb fixture from examples/jupyter.ipynb to inspect imported outputs.
 #| id: jupyter-cell
 sum([1, 2, 3])
 \`\`\`
-`],
- ['marimo','From a marimo notebook','A portable dependency-driven notebook.','marimo',['Formats','Reactive'],`# From a marimo notebook
+`,
+  ],
+  [
+    'marimo',
+    'From a marimo notebook',
+    'A portable dependency-driven notebook.',
+    'marimo',
+    ['Formats', 'Reactive'],
+    `# From a marimo notebook
 
 Open examples/marimo-demo.py to try AST-based import. The compatibility module implements a documented subset of marimo.
 
@@ -185,8 +268,15 @@ Open examples/marimo-demo.py to try AST-based import. The compatibility module i
 import marimo as mo
 mo.md("## Hello from the compatibility subset")
 \`\`\`
-`],
- ['autodiff','A tiny differentiation engine','Build a small computational graph and backpropagate.','python',['Python','Learning'],`# A tiny differentiation engine
+`,
+  ],
+  [
+    'autodiff',
+    'A tiny differentiation engine',
+    'Build a small computational graph and backpropagate.',
+    'python',
+    ['Python', 'Learning'],
+    `# A tiny differentiation engine
 
 An original, minimal reverse-mode autodiff example inspired by micrograd. Each operation remembers its local derivative.
 
@@ -224,8 +314,15 @@ y = x * x + x
 y.backward()
 print(f"y = {y.data}; dy/dx = {x.grad}")
 \`\`\`
-`],
- ['input','Input, one line at a time','Provide lines to Python input() and share them.','python',['Python','Input'],`# Input, one line at a time
+`,
+  ],
+  [
+    'input',
+    'Input, one line at a time',
+    'Provide lines to Python input() and share them.',
+    'python',
+    ['Python', 'Input'],
+    `# Input, one line at a time
 
 Open the Input tab, or the Program input panel below the notebook. Input is carried in share links and .ipynb metadata.
 
@@ -234,8 +331,25 @@ name = input("Name: ")
 number = int(input("Number: "))
 print(f"Hello, {name}. Twice your number is {number * 2}.")
 \`\`\`
-`]
+`,
+  ],
 ];
-await fs.mkdir('examples',{recursive:true});const catalog=[];
-for(const [id,title,description,guide,tags,src]of entries){await fs.writeFile(`examples/${id}.qmd`,src);catalog.push({id,title,description,guide,tags,file:id+'.qmd',settings:{mode:tags.includes('Linear')?'linear':'reactive',autorun:!tags.includes('Linear'),stdin:id==='input'?'Ada\n21\n':''}});}
-await fs.writeFile('examples/catalog.json',JSON.stringify(catalog,null,2)+'\n');
+await fs.mkdir('examples', {recursive: true});
+const catalog = [];
+for (const [id, title, description, guide, tags, src] of entries) {
+  await fs.writeFile(`examples/${id}.qmd`, src);
+  catalog.push({
+    id,
+    title,
+    description,
+    guide,
+    tags,
+    file: id + '.qmd',
+    settings: {
+      mode: tags.includes('Linear') ? 'linear' : 'reactive',
+      autorun: !tags.includes('Linear'),
+      stdin: id === 'input' ? 'Ada\n21\n' : '',
+    },
+  });
+}
+await fs.writeFile('examples/catalog.json', JSON.stringify(catalog, null, 2) + '\n');
