@@ -57,8 +57,9 @@ behaviour; the full test suite passes before and after.
   importNotebook in src/formats/formats.js is the only place that turns Auto-run off for imports; its report says so for every format. A test covers all five
 - [x] Unify the staleness counters (loadRevision, Scheduler.version, Kernel.generation, Notebook.revision) into a documented scheme ^staleness-tokens needs:js after:model-state who:claude done:2026-12-24
   src/epoch.js documents the four lifetimes (kernel, run batch, cell changes, opening) and all four use its tokens
-- [/] Split src/app.js: kernel-event reducer into the model layer; URL router, dialogs, offline UI and AI wiring into modules ^split-app needs:js after:model-state,policy-constants who:claude
-- [ ] Narrow the globalThis.NotebookOnline test hook to a documented test API ^test-hook needs:js after:split-app
+- [x] Split src/app.js: kernel-event reducer into the model layer; URL router, dialogs, offline UI and AI wiring into modules ^split-app needs:js after:model-state,policy-constants who:claude done:2026-12-24
+  app.js is composition only (770 lines to 167). src/session.js owns the notebook, kernel and staleness rules without the page or the kit; router.js, sharing.js and modules in src/ui/ hold the rest. Session tests run in Node. Run stale and Restart and run all now also settle marimo state and refresh the outline, as Run all did
+- [/] Narrow the globalThis.NotebookOnline test hook to a documented test API ^test-hook needs:js after:split-app who:claude
 
 ## Architecture checks
 

@@ -73,14 +73,7 @@ async function probeRun(doc, expected, signal) {
     return expected === undefined || stdout === expected;
   }, signal);
 }
-export async function mountAi({
-  getSnapshot,
-  getFingerprint,
-  onApply,
-  container,
-  status,
-  getSelected,
-}) {
+export async function mountAi({getSnapshot, getFingerprint, onApply, container, status}) {
   configureAiType();
   type.ai.tryProposal = doc =>
     probeRun(doc).then(ok => {
@@ -143,13 +136,13 @@ export async function mountAi({
   return {
     ai,
     ask,
-    open(cell) {
+    /** `index` counts from one, as the cells are numbered on the page. */
+    open(cell, index) {
       dialog.open();
       ask.open();
-      const selected = cell ?? getSelected();
-      if (selected) {
+      if (cell) {
         const field = dialog.body.querySelector('textarea');
-        field.value = `Help with cell ${getSelected(true)?.index ?? ''} (${selected.kind}). ${selected.error ? 'Explain and fix this error: ' + selected.error.slice(0, 5000) : 'Describe the change here.'}`;
+        field.value = `Help with cell ${index} (${cell.kind}). ${cell.error ? 'Explain and fix this error: ' + cell.error.slice(0, 5000) : 'Describe the change here.'}`;
         field.dispatchEvent(new Event('input'));
       }
     },
