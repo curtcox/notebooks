@@ -43,7 +43,7 @@ From the 2026-12-20 review in [todo/architecture.md](todo/architecture.md): stat
 behaviour once, declaratively, and keep model state behind the model. Each refactor preserves
 behaviour; the full test suite passes before and after.
 
-- [ ] Reformat src/ and scripts/ into readable multi-line style, with no behaviour change ^readable-source needs:js
+- [/] Reformat src/ and scripts/ into readable multi-line style, with no behaviour change ^readable-source needs:js who:claude
 - [ ] Cell-kind table: label, namespace, executable, enabled/disabled reason, Ace mode, percent and ipynb mapping; replace the kind lists and kind==='r' checks ^kind-registry needs:js after:readable-source
 - [ ] Format table: id, label, extension, accept, sniff, import, export; derive sniff.js dispatch, the download dialog and the file input accept list ^format-registry needs:js after:readable-source
 - [ ] Policy module for the Pyodide pin and URL, size limits, 750 ms debounce and 5 s automatic limit; pass values to the worker and check package.json agrees ^policy-constants needs:js after:readable-source
