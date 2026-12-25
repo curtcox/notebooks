@@ -93,8 +93,9 @@ Tools in `npm run check` and CI that would have flagged the cleanup findings
 - [x] webR needs CSP `'unsafe-eval'`: approve it for this page, move it to the opaque R frame only, or ship without R ^webr-csp needs:decide who:curt done:2026-12-16
   Option (b) needs SDK v0.4.0's sandbox to allow a per-frame policy.
   Owner 2026-12-16 (asked in session): ship without R; no unsafe-eval
-- [/] Review the shared workflows' `v3` tag before moving from `v2` ^workflows-v3 needs:js who:claude
+- [x] Review the shared workflows' `v3` tag before moving from `v2` ^workflows-v3 needs:js who:claude done:2026-12-24
   Owner 2026-12-16 (asked in session): go to v6: review the v2 to v6 changes, report anything risky, and move only if CI passes
+  Moved to v6. Reviewed v2 to v6: pages.yml unchanged; test.yml adds working-directory, a newer upload-artifact, a 15 min browser install limit and apt mirrors ranked by speed (some plain HTTP and third-party; apt still checks signatures); kit-check.yml adds an opt-in for kits without the browser engine. Nothing risky for this app. All jobs passed on v6 in run 51699088386 before main moved
 
 ## Diagnostics
 

@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   test:
-    uses: curtcox/Tools-for-pages-with-state-in-URL-fragments/.github/workflows/test.yml@v2
+    uses: curtcox/Tools-for-pages-with-state-in-URL-fragments/.github/workflows/test.yml@v6
     with:
       node-version: '24'
       pre-test: python3 -m pip install -r tests/requirements.txt && npm run test:python && TEST_PACKAGES=1 npm test && npm run test:formats
@@ -16,6 +16,6 @@ jobs:
       server-command: PORT=8000 node tests/browser/server.cjs
       browser-command: TEST_PACKAGES=1 FULL_GALLERY=1 npm run test:browser
   kit:
-    uses: curtcox/Tools-for-pages-with-state-in-URL-fragments/.github/workflows/kit-check.yml@v2
+    uses: curtcox/Tools-for-pages-with-state-in-URL-fragments/.github/workflows/kit-check.yml@v6
     with:
       kit-path: vendor/fragment-kit-v0.12.1
