@@ -83,7 +83,8 @@ Tools in `npm run check` and CI that would have flagged the cleanup findings
   npm run test:python runs ruff check and ruff format --check first (Ruff 0.17.8 in tests/requirements.txt), in CI too. The 19 findings are fixed; one blind except is kept with its reason, since cells may raise anything
 - [x] Document the architecture checks in AGENTS.md Checks, and confirm they gate deploy ^arch-checks-release needs:docs after:check-in-ci,format-check,dup-check,layer-check,bypass-lint,python-lint who:claude done:2026-12-24
   AGENTS.md Checks; deploy.yml needs the shared test job, which runs npm run check
-- [/] Update test tools with security alerts: marimo to 0.23.15 or later in tests/requirements.txt, and ws through npm audit fix ^dev-dep-alerts needs:python who:claude
+- [x] Update test tools with security alerts: marimo to 0.23.15 or later in tests/requirements.txt, and ws through npm audit fix ^dev-dep-alerts needs:python who:claude done:2026-12-24
+  marimo 0.23.16, ws 8.23.4; npm audit finds nothing; Python, cross-tool and runtime tests pass
 - [x] Make gallery renders repeatable: fixed matplotlib date and SVG id salt, and no object address in the marimo preview ^gallery-repeatable needs:js who:claude done:2026-12-24
   Two renders in a row were byte-identical; the marimo preview now shows its text
 
