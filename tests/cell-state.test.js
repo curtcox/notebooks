@@ -37,15 +37,15 @@ test('a stopped or failed cell holds back its dependents', () => {
 });
 test('settings are validated on every change, and only a mode change alters the graph', () => {
   const model = new Notebook({src: '```{python}\nx = 1\n```\n'});
-  const {revision} = model;
+  const isUnchanged = model.changes.token();
   model.updateSettings({stdin: 'abc'});
   assert.deepEqual(model.settings, {mode: 'reactive', autorun: true, stdin: 'abc'});
-  assert.equal(model.revision, revision);
+  assert.ok(isUnchanged());
   assert.throws(() => model.updateSettings({mode: 'other'}), /Mode must be/);
   assert.throws(() => model.updateSettings({autorun: 'yes'}), /Auto-run/);
   model.setMode('linear');
   assert.deepEqual(model.settings, {mode: 'linear', autorun: false, stdin: 'abc'});
-  assert.notEqual(model.revision, revision);
+  assert.ok(!isUnchanged());
 });
 test('edits and options mark the model changed', () => {
   const model = new Notebook({src: '```{python}\nx = 1\n```\n'});

@@ -47,7 +47,6 @@ const fixture = {
 };
 test('ipynb preserves ids, unknown metadata, attachments and imported outputs', () => {
   const model = importIpynb(fixture);
-  assert.equal(model.settings.autorun, false);
   assert.equal(model.cells[0].outputs[0].imported, true);
   assert.equal(model.cells[2].kind, 'sql');
   assert.ok(model.cells[1].source.includes('data:image/png;base64,AAAA'));
@@ -66,17 +65,22 @@ test('rejects unsupported notebooks and strips oversized outputs', () => {
   assert.equal(imported.cells[0].outputs.length, 0);
   assert.ok(imported.report.dropped[0].includes('5 MiB'));
 });
-test('sniffing and file imports never auto-run', async () => {
-  for (const [src, format] of [
-    [JSON.stringify(fixture), 'ipynb'],
+test('every imported format is recognised and never auto-runs, and says so', async () => {
+  const notebook = structuredClone(fixture);
+  notebook.metadata.notebook_online = {mode: 'reactive', autorun: true};
+  const kernel = {request: async () => ({cells: [], converted: [], dropped: []})};
+  for (const [source, format] of [
+    [JSON.stringify(notebook), 'ipynb'],
     ['import marimo\n@app.cell\ndef _(): pass', 'marimo'],
     ['# %%\nx=1', 'percent'],
     ['```{code-cell} python\nx=1\n```', 'myst'],
     ['# Hello', 'quarto'],
-  ])
-    assert.equal(sniff(src), format);
-  const imported = await importNotebook('# Hello');
-  assert.equal(imported.doc.notebook.autorun, false);
+  ]) {
+    assert.equal(sniff(source), format);
+    const imported = await importNotebook(source, {kernel});
+    assert.equal(imported.doc.notebook.autorun, false, format);
+    assert.ok(imported.report.converted.includes('Auto-run off for imported code.'), format);
+  }
 });
 test('percent supports markdown, raw, R and SQL and reports id loss', () => {
   const model = new Notebook({

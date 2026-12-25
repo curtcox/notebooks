@@ -22,7 +22,6 @@ export function importIpynb(input) {
   const metadata = clone(value.metadata),
     settings = {
       mode: metadata.notebook_online?.mode ?? 'linear',
-      autorun: false,
       stdin: metadata.notebook_online?.stdin ?? '',
     };
   const kernelKind = kindForKernelspec(metadata.kernelspec);
@@ -90,7 +89,6 @@ export function importIpynb(input) {
     );
   else if (cells.some(c => c.outputs.length))
     r.kept.push('Outputs displayed as imported (not yet run).');
-  r.converted.push('Auto-run off for imported code.');
   return {cells, frontMatter: '', metadata, settings, report: r};
 }
 export function exportIpynb(model, {outputs = true} = {}) {

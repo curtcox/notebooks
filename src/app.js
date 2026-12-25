@@ -1,4 +1,5 @@
 import {kit, config, type, urlState} from './fragment-config.mjs';
+import {Epoch} from './epoch.js';
 import {Notebook} from './model/notebook.js';
 import {EDIT_DEBOUNCE_MS, FETCH_LIMIT_MS, MAX_IMPORT_BYTES, mebibytes} from './policy.js';
 import {CELL_KINDS, KINDS, disabledReason, isRendered} from './model/cell-kinds.js';
@@ -29,7 +30,7 @@ let sourceEditor,
   libraryPanel = null,
   aiUI,
   saveWaiter;
-let loadRevision = 0;
+const opening = new Epoch();
 const storage = kit.createStorage({prefix: config.storagePrefix});
 const drafts = new kit.LocalDrafts({
   storage,
@@ -40,7 +41,7 @@ const drafts = new kit.LocalDrafts({
 const snapshot = () => model.snapshot(),
   fingerprint = () => JSON.stringify(snapshot());
 function changed(id, {run = true} = {}) {
-  loadRevision++;
+  opening.advance();
   hashbinPanel?.cancelLoad();
   libraryPanel?.cancelLoad();
   aiUI?.cancel();
@@ -57,14 +58,13 @@ function structure(id, {run = true} = {}) {
   if (id) cells.select(id);
   changed(undefined, {run});
 }
-function load(doc, {imported = false, result} = {}) {
+function load(doc, imported) {
   scheduler.stop('Notebook opened — kernel restarted.');
   aiUI?.cancel();
   clearTimeout(sourceTimer);
-  loadRevision++;
-  model.load(doc, result);
-  if (imported) model.updateSettings({autorun: false});
-  if (result) showReport($('report'), result.report);
+  opening.advance();
+  model.load(doc, imported);
+  if (imported) showReport($('report'), imported.report);
   drafts.opened();
   savedCID = null;
   saveFingerprint = null;
@@ -148,7 +148,7 @@ async function stateChanges() {
 }
 async function widgetChanged(widgetId, value, generation) {
   try {
-    if (generation !== kernel.generation)
+    if (generation !== kernel.life.number)
       throw Error('Widget belongs to a previous kernel. Run its cell again.');
     if (scheduler.busy) {
       status('Wait for the current batch or use Stop.');
@@ -304,7 +304,7 @@ hashbinPanel = new kit.HashBinPanel({
   getFingerprint: fingerprint,
   container: shell.drawer.body,
   onLoad: async (doc, cid) => {
-    load(doc, {imported: Boolean(doc._import), result: doc._import});
+    load(doc, doc._import);
     savedCID = cid;
     saveFingerprint = fingerprint();
     history.replaceState(
@@ -457,14 +457,14 @@ function toggleSource() {
   }
 }
 async function importText(text) {
-  const revision = ++loadRevision;
+  const isCurrent = opening.advance();
   status('Reading notebook…');
   const result = await importNotebook(text, {kernel});
-  if (revision !== loadRevision) {
+  if (!isCurrent()) {
     status('Import cancelled because the notebook changed.');
     return;
   }
-  load(result.doc, {imported: true, result});
+  load(result.doc, result);
   kit.recordStep('imported a notebook', {cells: model.cells.length});
   urlState.write(snapshot());
   void libraryPanel?.opened(snapshot(), {record: false});
@@ -515,7 +515,7 @@ urlFetch.onclick = async () => {
       throw Error('Enter an HTTPS URL without credentials.');
     urlFetch.disabled = true;
     urlStatus.textContent = 'Fetching…';
-    const revision = loadRevision,
+    const isCurrent = opening.token(),
       response = await fetch(url, {
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
@@ -523,8 +523,7 @@ urlFetch.onclick = async () => {
       });
     if (!response.ok) throw Error(`Download failed (${response.status}).`);
     const text = kit.text(await kit.readResponse(response, MAX_IMPORT_BYTES));
-    if (revision !== loadRevision)
-      throw Error('Notebook changed during download. Fetch again to open it.');
+    if (!isCurrent()) throw Error('Notebook changed during download. Fetch again to open it.');
     await importText(text);
     openURLDialog.dialog.close();
   } catch (error) {

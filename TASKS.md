@@ -53,9 +53,11 @@ behaviour; the full test suite passes before and after.
   src/policy.js states the Pyodide pin and every size and time limit; python-sandbox.js passes the worker its share. npm run check compares the pin with package.json, the pinned file URLs, the page and the docs. The graph builder moved to src/kernels/graph.js, so scheduler edits no longer make the gallery stale
 - [x] Cell status enum and model methods for every state change; settings always pass normalize() ^model-state needs:js after:kind-registry who:claude done:2026-12-24
   src/model/cell-state.js has the status enum and every run-state change; settings, source, options and outputs change through Notebook methods, and settings are validated each time. ESLint refuses such writes outside src/model/
-- [/] One owner for 'imports never auto-run' in place of the checks in sniff.js, load(), importers and openLocation ^import-autorun needs:js after:format-registry,model-state who:claude
-- [/] Unify the staleness counters (loadRevision, Scheduler.version, Kernel.generation, Notebook.revision) into a documented scheme ^staleness-tokens needs:js after:model-state who:claude
-- [ ] Split src/app.js: kernel-event reducer into the model layer; URL router, dialogs, offline UI and AI wiring into modules ^split-app needs:js after:model-state,policy-constants
+- [x] One owner for 'imports never auto-run' in place of the checks in sniff.js, load(), importers and openLocation ^import-autorun needs:js after:format-registry,model-state who:claude done:2026-12-24
+  importNotebook in src/formats/formats.js is the only place that turns Auto-run off for imports; its report says so for every format. A test covers all five
+- [x] Unify the staleness counters (loadRevision, Scheduler.version, Kernel.generation, Notebook.revision) into a documented scheme ^staleness-tokens needs:js after:model-state who:claude done:2026-12-24
+  src/epoch.js documents the four lifetimes (kernel, run batch, cell changes, opening) and all four use its tokens
+- [/] Split src/app.js: kernel-event reducer into the model layer; URL router, dialogs, offline UI and AI wiring into modules ^split-app needs:js after:model-state,policy-constants who:claude
 - [ ] Narrow the globalThis.NotebookOnline test hook to a documented test API ^test-hook needs:js after:split-app
 
 ## Architecture checks

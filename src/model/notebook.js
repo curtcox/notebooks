@@ -1,3 +1,4 @@
+import {Epoch} from '../epoch.js';
 import {KINDS} from './cell-kinds.js';
 import {markStale} from './cell-state.js';
 import {parse, serialize, cell} from './notebook-markdown.js';
@@ -20,7 +21,7 @@ export function normalize(value) {
 }
 export class Notebook {
   constructor(doc = {src: ''}) {
-    this.revision = 0;
+    this.changes = new Epoch();
     this.undoStack = [];
     this.load(doc);
   }
@@ -31,7 +32,7 @@ export class Notebook {
     Object.assign(this, parse(normalized.src), {settings: normalized.notebook, metadata});
     if (cells) this.cells = cells;
     if (frontMatter !== undefined) this.frontMatter = frontMatter;
-    this.revision++;
+    this.changes.advance();
   }
   find(id) {
     return this.cells.find(item => item.id === id);
@@ -43,14 +44,14 @@ export class Notebook {
   /** Reactive notebooks start with Auto-run on, linear ones with it off. */
   setMode(mode) {
     this.updateSettings({mode, autorun: mode === 'reactive'});
-    this.revision++;
+    this.changes.advance();
   }
   snapshot() {
     return normalize({src: serialize(this), notebook: {...this.settings}});
   }
   editSource(source) {
     Object.assign(this, parse(source, this.cells));
-    this.revision++;
+    this.changes.advance();
   }
   saveUndo() {
     this.undoStack.push({cells: structuredClone(this.cells), frontMatter: this.frontMatter});
@@ -60,20 +61,20 @@ export class Notebook {
     const previous = this.undoStack.pop();
     if (previous) {
       Object.assign(this, previous);
-      this.revision++;
+      this.changes.advance();
     }
   }
   insert(index, kind = 'python') {
     this.saveUndo();
     const next = cell(kind);
     this.cells.splice(index, 0, next);
-    this.revision++;
+    this.changes.advance();
     return next;
   }
   remove(id) {
     this.saveUndo();
     this.cells = this.cells.filter(item => item.id !== id);
-    this.revision++;
+    this.changes.advance();
   }
   move(id, delta) {
     const i = this.cells.findIndex(item => item.id === id),
@@ -82,7 +83,7 @@ export class Notebook {
     this.saveUndo();
     const [item] = this.cells.splice(i, 1);
     this.cells.splice(j, 0, item);
-    this.revision++;
+    this.changes.advance();
   }
   duplicate(id) {
     const i = this.cells.findIndex(item => item.id === id);
@@ -93,7 +94,7 @@ export class Notebook {
     delete copy.options.id;
     copy.id = cell().id;
     this.cells.splice(i + 1, 0, copy);
-    this.revision++;
+    this.changes.advance();
     return copy;
   }
   setKind(id, kind) {
@@ -103,18 +104,18 @@ export class Notebook {
     item.kind = kind;
     item.outputs = [];
     markStale(item);
-    this.revision++;
+    this.changes.advance();
   }
   editCell(id, source) {
     const item = this.find(id);
     item.source = source;
     markStale(item);
-    this.revision++;
+    this.changes.advance();
   }
   toggleOption(id, option) {
     const {options} = this.find(id);
     options[option] = !options[option];
-    this.revision++;
+    this.changes.advance();
   }
   /** Write the id into the source, so that a link to the cell survives sharing. */
   keepId(id) {

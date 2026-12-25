@@ -1,18 +1,20 @@
-/** Requests and output events are scoped to one generation. Killing rejects every pending operation. */
+import {Epoch} from '../epoch.js';
+/** Requests and output events are scoped to one life of the kernel (see epoch.js). Killing rejects every pending operation. */
 export class Kernel {
   constructor({factory, onEvent = () => {}, timers = globalThis}) {
     Object.assign(this, {factory, onEvent, timers});
     this.pending = new Map();
-    this.generation = 0;
+    this.life = new Epoch();
     this.counter = 0;
   }
   async start() {
     if (this.worker) return this.ready;
     if (this.starting) return this.starting;
-    const generation = this.generation;
+    const isAlive = this.life.token();
+    const generation = this.life.number;
     this.starting = (async () => {
       const worker = await this.factory();
-      if (generation !== this.generation) {
+      if (!isAlive()) {
         worker.terminate();
         throw Error('Kernel restarted.');
       }
@@ -20,7 +22,7 @@ export class Kernel {
       this.ready = new Promise((resolve, reject) => {
         this.bootReject = reject;
         worker.onmessage = ({data}) => {
-          if (generation !== this.generation) return;
+          if (!isAlive()) return;
           if (data.type === 'ready') {
             resolve();
             this.bootReject = null;
@@ -56,7 +58,7 @@ export class Kernel {
     });
   }
   kill(reason = 'Kernel restarted.') {
-    this.generation++;
+    this.life.advance();
     this.worker?.terminate();
     this.worker = null;
     this.starting = null;
@@ -64,7 +66,7 @@ export class Kernel {
     this.bootReject = null;
     for (const request of this.pending.values()) request.reject(Error(reason));
     this.pending.clear();
-    this.onEvent({type: 'stopped', text: reason, generation: this.generation});
+    this.onEvent({type: 'stopped', text: reason, generation: this.life.number});
   }
   run(cell, {reactive = false, delete: defs = []} = {}) {
     return this.request('run', {

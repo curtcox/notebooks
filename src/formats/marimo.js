@@ -5,12 +5,12 @@ export async function importMarimo(source, {kernel} = {}) {
   const parsed = await kernel.request('parse-marimo', {source}),
     r = report('marimo .py');
   r.kept.push('Cell source and function names.');
-  r.converted.push(...parsed.converted, 'Imported with Auto-run off.');
+  r.converted.push(...parsed.converted);
   r.dropped.push(...parsed.dropped);
   return {
     cells: parsed.cells.map(c => cell(c.kind, c.source, c.options)),
     frontMatter: '',
-    settings: {mode: 'reactive', autorun: false, stdin: ''},
+    settings: {mode: 'reactive'},
     report: r,
   };
 }

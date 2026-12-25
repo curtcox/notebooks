@@ -103,8 +103,7 @@ try {
     await page.evaluate(() => {
       NotebookOnline.model.settings.autorun = true;
       const c = NotebookOnline.model.cells[0];
-      c.source = 'x=3';
-      NotebookOnline.model.revision++;
+      NotebookOnline.model.editCell(c.id, 'x=3');
       NotebookOnline.cells.onEdit(c.id);
     });
     await expect(page.locator('.cell-output').last()).toHaveText('6', {timeout: 60000});

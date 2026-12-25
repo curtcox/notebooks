@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildGraph, descendants} from '../src/kernels/graph.js';
+import {Epoch} from '../src/epoch.js';
 import {Scheduler} from '../src/kernels/scheduler.js';
 const c = (id, kind = 'python') => ({
     id,
@@ -41,7 +42,7 @@ test('reactive error skips descendants; linear ignores graph errors', async () =
         };
       },
     };
-  const model = {cells, settings: {mode: 'reactive', stdin: ''}, revision: 0};
+  const model = {cells, settings: {mode: 'reactive', stdin: ''}, changes: new Epoch()};
   const scheduler = new Scheduler({model, kernel});
   await scheduler.run();
   assert.deepEqual(runs, ['a']);
@@ -63,7 +64,7 @@ test('manual reactive selection resolves stale ancestors', async () => {
       },
     };
   const scheduler = new Scheduler({
-    model: {cells, settings: {mode: 'reactive'}, revision: 0},
+    model: {cells, settings: {mode: 'reactive'}, changes: new Epoch()},
     kernel,
   });
   await scheduler.run({ids: ['b']});
@@ -83,7 +84,7 @@ test('reactive batch removes obsolete definitions before any dependent can read 
     },
   };
   const scheduler = new Scheduler({
-    model: {cells, settings: {mode: 'reactive', stdin: ''}, revision: 0},
+    model: {cells, settings: {mode: 'reactive', stdin: ''}, changes: new Epoch()},
     kernel,
   });
   await scheduler.run();
@@ -105,7 +106,7 @@ test('disabling a defining cell removes its old names before a selected consumer
       run: async () => ({ok: true}),
     };
   const scheduler = new Scheduler({
-    model: {cells, settings: {mode: 'reactive', stdin: ''}, revision: 0},
+    model: {cells, settings: {mode: 'reactive', stdin: ''}, changes: new Epoch()},
     kernel,
   });
   await scheduler.run();
@@ -117,7 +118,7 @@ test('disabling a defining cell removes its old names before a selected consumer
 test('linear analysis leaves duplicate definitions advisory instead of marking cells as errors', async () => {
   const cells = [c('a'), c('b')],
     scheduler = new Scheduler({
-      model: {cells, settings: {mode: 'linear'}, revision: 0},
+      model: {cells, settings: {mode: 'linear'}, changes: new Epoch()},
       kernel: {analyze: async () => [a(['x']), a(['x'])]},
     });
   await scheduler.analyze();
@@ -147,7 +148,7 @@ test('moving a definition between cells never deletes its newly computed value',
     },
   };
   const scheduler = new Scheduler({
-    model: {cells, settings: {mode: 'reactive'}, revision: 0},
+    model: {cells, settings: {mode: 'reactive'}, changes: new Epoch()},
     kernel,
   });
   await scheduler.run();

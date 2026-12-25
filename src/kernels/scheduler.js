@@ -1,3 +1,4 @@
+import {Epoch} from '../epoch.js';
 import {canRun, disabledReason, isCode} from '../model/cell-kinds.js';
 import {
   isCurrent,
@@ -24,7 +25,7 @@ export class Scheduler {
     timers = globalThis,
   }) {
     Object.assign(this, {model, kernel, onChange, onStatus, onDone, timers});
-    this.version = 0;
+    this.batch = new Epoch();
     this.previousDefs = new Map();
     this.graph = {nodes: new Map(), errors: new Map(), order: []};
     this.busy = false;
@@ -32,12 +33,12 @@ export class Scheduler {
     this.editedAffected = new Set();
   }
   async analyze() {
-    const revision = this.model.revision,
+    const isUnchanged = this.model.changes.token(),
       cells = [...this.model.cells];
     const analyses = cells.some(c => canRun(c.kind))
       ? await this.kernel.analyze(cells)
       : cells.map(() => ({defs: [], refs: [], deletes: []}));
-    if (revision !== this.model.revision) throw Error('Notebook changed during analysis.');
+    if (!isUnchanged()) throw Error('Notebook changed during analysis.');
     this.graph = buildGraph(cells, analyses);
     cells.forEach((cell, i) => {
       // Graph errors only advise in linear mode.
@@ -59,7 +60,7 @@ export class Scheduler {
   }
   edit(id, {auto = true} = {}) {
     this.timers.clearTimeout(this.debounce);
-    this.version++;
+    this.batch.advance();
     if (this.busy) this.stop('Notebook changed — kernel restarted.');
     if (id) {
       for (const affected of descendants(this.graph, [id])) this.editedAffected.add(affected);
@@ -85,12 +86,12 @@ export class Scheduler {
       this.onStatus('A batch is already running. Use Stop to restart.');
       return;
     }
-    const version = ++this.version;
+    const isCurrentBatch = this.batch.advance();
     this.busy = true;
     this.onStatus('Preparing notebook…');
     try {
       if (!analyzed) await this.analyze();
-      if (version !== this.version) return;
+      if (!isCurrentBatch()) return;
       const reactive = this.model.settings.mode === 'reactive',
         selected = ids ? new Set(ids) : null;
       if (reactive && selected && !descendantsOnly) {
@@ -134,7 +135,7 @@ export class Scheduler {
       this.automatic = automatic;
       this.elapsed = 0;
       for (const cell of list) {
-        if (version !== this.version) return;
+        if (!isCurrentBatch()) return;
         if (!wanted.has(cell.id) || !isCode(cell.kind) || cell.options.disabled) continue;
         if (disabledReason(cell.kind)) {
           markDisabled(cell, disabledReason(cell.kind));
@@ -159,7 +160,7 @@ export class Scheduler {
         // can erase a value that an earlier cell has just taken ownership of.
         const result = await this.kernel.run(cell, {reactive});
         this.clearLimit();
-        if (version !== this.version) return;
+        if (!isCurrentBatch()) return;
         const complete = recordResult(cell, result);
         this.previousDefs.set(cell.id, cell.analysis?.defs ?? []);
         if (!complete) failed.add(cell.id);
@@ -184,7 +185,7 @@ export class Scheduler {
       });
       this.onStatus('Ready');
     } catch (error) {
-      if (version === this.version) {
+      if (isCurrentBatch()) {
         if (this.current) {
           recordFailure(this.current, error.message);
           this.onChange(this.current.id);
@@ -192,7 +193,7 @@ export class Scheduler {
         this.onStatus(error.message);
       }
     } finally {
-      if (version === this.version) {
+      if (isCurrentBatch()) {
         this.clearLimit();
         this.current = null;
         this.busy = false;
@@ -222,7 +223,7 @@ export class Scheduler {
     this.timers.clearTimeout(this.limit);
   }
   stop(reason = 'Kernel restarted — outputs are from the previous kernel.') {
-    this.version++;
+    this.batch.advance();
     this.timers.clearTimeout(this.debounce);
     this.clearLimit();
     this.kernel.kill(reason);

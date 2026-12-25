@@ -50,7 +50,7 @@ export function importPercent(source) {
     r.dropped.push(
       'Jupytext header retained only by the source file; unknown header fields are not mapped.',
     );
-  return {cells, frontMatter: '', settings: {mode, autorun: false, stdin: ''}, report: r};
+  return {cells, frontMatter: '', settings: {mode}, report: r};
 }
 export function exportPercent(model) {
   const r = report('Jupytext percent .py');

@@ -13,8 +13,6 @@ export function frontSettings(frontMatter) {
       /^notebook-online:\s*\n(?:[ \t]+[^\n]*\n)*?[ \t]+mode:\s*(linear|reactive)\b/m.exec(
         frontMatter,
       )?.[1] ?? 'reactive',
-    autorun: false,
-    stdin: '',
   };
 }
 export function importQuarto(source, {myst = false} = {}) {

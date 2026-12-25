@@ -75,11 +75,7 @@ function importEnvelope(source) {
     throw Error('Unsupported document type/version.');
   return {
     doc: normalize(value),
-    report: {
-      ...report('Notebook envelope'),
-      kept: ['Source and settings.'],
-      converted: ['Auto-run off for imported code.'],
-    },
+    report: {...report('Notebook envelope'), kept: ['Source and settings.']},
   };
 }
 export function sniff(source) {
@@ -94,8 +90,9 @@ export function sniff(source) {
 export async function importNotebook(source, {kernel} = {}) {
   const result = await FORMATS[sniff(source)].import(source, {kernel});
   const doc = result.doc ?? normalize({src: serialize(result), notebook: result.settings});
-  // The one place that keeps imported code from running by itself.
+  // The one place that keeps imported code from running by itself, whatever the file asked for.
   doc.notebook.autorun = false;
+  result.report.converted.push('Auto-run off for imported code.');
   return {...result, doc};
 }
 export async function exportNotebook(model, id, options = {}) {

@@ -39,7 +39,11 @@ const STATE_WRITES = [
       'AssignmentExpression:matches([left.object.property.name="settings"], [left.object.property.name="options"])',
     message: STATE_OWNER,
   },
-  {selector: 'UpdateExpression[argument.property.name="revision"]', message: STATE_OWNER},
+  {
+    selector:
+      'CallExpression[callee.property.name="advance"][callee.object.property.name="changes"]',
+    message: STATE_OWNER,
+  },
 ];
 
 export default [
