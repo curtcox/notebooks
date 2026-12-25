@@ -11,13 +11,3 @@ export function describeReport(value) {
     ),
   ].join('\n');
 }
-export function showReport(container, value) {
-  container.hidden = false;
-  container.replaceChildren(document.createTextNode(describeReport(value)));
-  const close = document.createElement('button');
-  close.textContent = 'Dismiss';
-  close.onclick = () => {
-    container.hidden = true;
-  };
-  container.append(document.createTextNode(' '), close);
-}

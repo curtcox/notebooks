@@ -23,7 +23,7 @@ function emit(raw) {
     outputLines += (item.text.match(/\n/g) ?? []).length;
     if (outputBytes > POLICY.streamBytes || outputLines > POLICY.streamLines) {
       truncated = true;
-      item.text = `\n… output truncated at ${POLICY.streamBytes / 1048576} MiB / ${POLICY.streamLines.toLocaleString('en')} lines.\n`;
+      item.text = `\n… output truncated at ${POLICY.streamLimit}.\n`;
     }
   } else if (raw.length > POLICY.richChars) {
     send({

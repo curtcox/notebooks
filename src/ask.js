@@ -1,4 +1,4 @@
-import {mountAi} from '../ai.mjs';
+import {mountAi} from './ai.mjs';
 /** Ask, set up on first use. */
 export function createAsk({session, cells, container, status, failed}) {
   let panel;

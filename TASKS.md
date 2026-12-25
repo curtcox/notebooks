@@ -59,7 +59,8 @@ behaviour; the full test suite passes before and after.
   src/epoch.js documents the four lifetimes (kernel, run batch, cell changes, opening) and all four use its tokens
 - [x] Split src/app.js: kernel-event reducer into the model layer; URL router, dialogs, offline UI and AI wiring into modules ^split-app needs:js after:model-state,policy-constants who:claude done:2026-12-24
   app.js is composition only (770 lines to 167). src/session.js owns the notebook, kernel and staleness rules without the page or the kit; router.js, sharing.js and modules in src/ui/ hold the rest. Session tests run in Node. Run stale and Restart and run all now also settle marimo state and refresh the outline, as Run all did
-- [/] Narrow the globalThis.NotebookOnline test hook to a documented test API ^test-hook needs:js after:split-app who:claude
+- [x] Narrow the globalThis.NotebookOnline test hook to a documented test API ^test-hook needs:js after:split-app who:claude done:2026-12-24
+  src/test-api.js: tests get copies of state and the session's own actions, not the model, scheduler or views
 
 ## Architecture checks
 
@@ -73,8 +74,10 @@ Tools in `npm run check` and CI that would have flagged the cleanup findings
 - [x] Formatter check in npm run check ^format-check needs:js after:arch-tools-survey,readable-source who:claude done:2026-12-24
   npm run check starts with prettier --check over src, scripts, tests and the root modules; CI runs it before deploy
 - [ ] Duplicate code and duplicate literal detection in npm run check, with a threshold ^dup-check needs:js after:arch-tools-survey
-- [ ] Module-boundary rules in npm run check: who may import the kit, write model state, or reach the kernel ^layer-check needs:js after:arch-tools-survey,split-app
-- [ ] Lint rules for bypass patterns: literal kind comparisons, policy literals and model-state writes outside their owners ^bypass-lint needs:js after:arch-tools-survey,kind-registry,policy-constants,model-state
+- [x] Module-boundary rules in npm run check: who may import the kit, write model state, or reach the kernel ^layer-check needs:js after:arch-tools-survey,split-app who:claude done:2026-12-24
+  eslint.config.mjs LAYERS: what each folder may not import; tried on 13 pretend files
+- [x] Lint rules for bypass patterns: literal kind comparisons, policy literals and model-state writes outside their owners ^bypass-lint needs:js after:arch-tools-survey,kind-registry,policy-constants,model-state who:claude done:2026-12-24
+  eslint.config.mjs: kind comparisons, state writes, and size, delay and Pyodide literals outside their owners
 - [x] Python lint for src/py/ in npm run test:python or npm run check ^python-lint needs:python after:arch-tools-survey who:claude done:2026-12-24
   npm run test:python runs ruff check and ruff format --check first (Ruff 0.17.8 in tests/requirements.txt), in CI too. The 19 findings are fixed; one blind except is kept with its reason, since cells may raise anything
 - [ ] Document the architecture checks in AGENTS.md Checks, and confirm they gate deploy ^arch-checks-release needs:docs after:check-in-ci,format-check,dup-check,layer-check,bypass-lint,python-lint

@@ -1,14 +1,14 @@
 /** Puts the app together: the session, its views, and the page's controls. */
 import {handleAiCallback} from './ai.mjs';
+import {createAsk} from './ask.js';
 import {examples} from './examples.js';
-import {showReport} from './formats/report.js';
 import {kit, config} from './fragment-config.mjs';
 import {PythonClient} from './kernels/python-client.js';
 import {isRendered} from './model/cell-kinds.js';
 import {createRouter} from './router.js';
 import {Session} from './session.js';
 import {mountSharing} from './sharing.js';
-import {createAsk} from './ui/ask.js';
+import {createTestApi} from './test-api.js';
 import {CellList} from './ui/cell-list.js';
 import {
   appendReferences,
@@ -20,6 +20,7 @@ import {$, el} from './ui/dom.js';
 import {mountOffline} from './ui/offline-controls.js';
 import {mountOpening} from './ui/open-files.js';
 import {renderOutline} from './ui/outline.js';
+import {showReport} from './ui/report-view.js';
 import {mountSettings} from './ui/settings-bar.js';
 import {createSourcePane} from './ui/source-pane.js';
 import {renderWidget} from './ui/widgets.js';
@@ -103,7 +104,7 @@ session.on('structure', ({id}) => {
   if (id) cells.select(id);
 });
 session.on('opened', ({imported}) => {
-  if (imported) showReport($('report'), imported.report);
+  if (imported) showReport(imported.report);
   cells.render();
   showOutline();
 });
@@ -156,12 +157,5 @@ document.addEventListener('keydown', event => {
   event.preventDefault();
   void runCell(cells.selected);
 });
-globalThis.NotebookOnline = {
-  model,
-  cells,
-  scheduler: session.scheduler,
-  run: runCell,
-  snapshot: () => session.snapshot(),
-  setSource: src => session.setSource(src),
-};
+globalThis.NotebookOnline = createTestApi(session, cells);
 mountOffline({shell, keepDraft: sharing.keepDraft, status, failed});

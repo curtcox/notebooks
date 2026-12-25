@@ -12,7 +12,7 @@ const errors = [];
 page.on('pageerror', e => errors.push(e.message));
 const code = source => '```{python}\n' + source + '\n```\n';
 const source = src => page.evaluate(src => NotebookOnline.setSource(src), src);
-const run = () => page.evaluate(() => NotebookOnline.scheduler.run());
+const run = () => page.evaluate(() => NotebookOnline.run());
 const fromMore = async selector => {
   if (!(await page.locator('#fk-more-drawer').isVisible())) await page.locator('.fk-more').click();
   await page.locator(selector).click();
@@ -66,7 +66,7 @@ try {
   });
   await expect(page.locator('.imported')).toBeVisible();
   assert.equal(await page.locator('#autorun').isChecked(), false);
-  assert.equal(await page.evaluate(() => NotebookOnline.model.settings.mode), 'linear');
+  assert.equal(await page.evaluate(() => NotebookOnline.snapshot().notebook.mode), 'linear');
   await fromMore('#download');
   const pendingDownload = page.waitForEvent('download');
   await page.locator('#download-ipynb').click();
@@ -94,22 +94,20 @@ try {
   );
   if (process.env.TEST_PACKAGES === '1') {
     await page.evaluate(() => {
-      NotebookOnline.model.settings.mode = 'reactive';
+      NotebookOnline.setSettings({mode: 'reactive'});
     });
     await source(code('x=21') + '\n' + code('x*2'));
     await run();
     await expect(page.locator('.cell-output').last()).toHaveText('42');
     // Editing an ancestor reruns its descendants.
     await page.evaluate(() => {
-      NotebookOnline.model.settings.autorun = true;
-      const c = NotebookOnline.model.cells[0];
-      NotebookOnline.model.editCell(c.id, 'x=3');
-      NotebookOnline.cells.onEdit(c.id);
+      NotebookOnline.setSettings({autorun: true});
+      NotebookOnline.editCell(0, 'x=3');
     });
     await expect(page.locator('.cell-output').last()).toHaveText('6', {timeout: 60000});
     // Moving a public definition preserves its new value throughout the rerun.
     await page.evaluate(() => {
-      NotebookOnline.model.settings.autorun = false;
+      NotebookOnline.setSettings({autorun: false});
     });
     await source(code('y=2') + '\n' + code('x=21') + '\n' + code('x*y'));
     await run();
@@ -133,7 +131,7 @@ try {
     );
     await run();
     await expect(page.locator('.cell-output').last()).toHaveText('42');
-    await page.evaluate(() => NotebookOnline.run(NotebookOnline.model.cells[0].id));
+    await page.evaluate(() => NotebookOnline.run(0));
     await expect(page.locator('.cell-output').last()).toHaveText('42');
     // Python %%sql cells have the same graph bindings as native SQL cells.
     await source(
@@ -147,7 +145,7 @@ try {
     await expect(page.locator('.cell-output').first()).toHaveText('6');
     // Native widget updates only rerun referencing cells.
     await page.evaluate(() => {
-      NotebookOnline.model.settings.autorun = false;
+      NotebookOnline.setSettings({autorun: false});
     });
     await source(
       code('import marimo as mo\nslider=mo.ui.slider(0,10,value=2,label="Count")\nslider') +
@@ -171,31 +169,31 @@ try {
     await expect(page.locator('.cell-output').last()).toHaveText('6');
     // Linear mode tolerates redefinition and keeps execution counts.
     await page.evaluate(() => {
-      NotebookOnline.scheduler.stop();
-      NotebookOnline.model.settings.mode = 'linear';
+      NotebookOnline.stop();
+      NotebookOnline.setSettings({mode: 'linear'});
     });
     await source(code('count=0') + '\n' + code('count+=1\ncount'));
     await run();
-    assert.equal(await page.evaluate(() => NotebookOnline.model.cells[1].executionCount), 2);
-    await page.evaluate(() => NotebookOnline.run(NotebookOnline.model.cells[1].id));
+    assert.equal(await page.evaluate(() => NotebookOnline.cells()[1].executionCount), 2);
+    await page.evaluate(() => NotebookOnline.run(1));
     await expect(page.locator('.cell-output').last()).toHaveText('2');
     // Stop kills an infinite loop and the next run gets a usable kernel.
     await source(code('while True: pass'));
     await page.evaluate(() => {
-      void NotebookOnline.scheduler.run();
+      void NotebookOnline.run();
     });
-    await page.waitForFunction(() => NotebookOnline.model.cells[0].status === 'running');
+    await page.waitForFunction(() => NotebookOnline.cells()[0].status === 'running');
     await page.locator('#stop').click();
-    assert.equal(await page.evaluate(() => NotebookOnline.scheduler.busy), false);
+    assert.equal(await page.evaluate(() => NotebookOnline.isBusy()), false);
     await source(code('1+1'));
     await run();
     await expect(page.locator('.cell-output').last()).toHaveText('2');
     await source(code('40+2'));
-    await page.evaluate(() => NotebookOnline.cells.edit(NotebookOnline.model.cells[0].id));
+    await page.evaluate(() => NotebookOnline.openEditor(0));
     await page.keyboard.press('Shift+Enter');
     await expect(page.locator('.cell-output').first()).toHaveText('42');
     await expect(page.locator('.cell')).toHaveCount(2);
-    assert.equal(await page.evaluate(() => NotebookOnline.model.cells[0].status), 'ok');
+    assert.equal(await page.evaluate(() => NotebookOnline.cells()[0].status), 'ok');
     // Notebook code observes an opaque worker without storage or nested-worker capabilities.
     await source(
       code(
@@ -242,7 +240,7 @@ try {
   await expect
     .poll(() => page.evaluate(() => NotebookOnline.snapshot().src), {timeout: 60000})
     .toBe('# HELLO\n');
-  assert.equal(await page.evaluate(() => NotebookOnline.scheduler.busy), false);
+  assert.equal(await page.evaluate(() => NotebookOnline.isBusy()), false);
   await page.getByRole('button', {name: 'Undo AI change'}).click();
   assert.equal(await page.evaluate(() => NotebookOnline.snapshot().src), '# Hello\n');
   await page.keyboard.press('Escape');
@@ -258,7 +256,7 @@ try {
   await source(Array.from({length: 200}, (_, i) => code('x' + i + '=' + i)).join('\n'));
   await page.waitForTimeout(300);
   assert.equal(await page.locator('.cell').count(), 200);
-  assert.ok((await page.evaluate(() => NotebookOnline.cells.editors.size)) < 50);
+  assert.ok((await page.evaluate(() => NotebookOnline.editorCount())) < 50);
   await source('# On a small screen\n\n' + code('x=2'));
   await page.setViewportSize({width: 360, height: 780});
   await page.waitForTimeout(100);

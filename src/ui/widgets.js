@@ -1,3 +1,4 @@
+import {MAX_WIDGET_CHARS} from '../policy.js';
 import {renderMarkdown} from './markdown-view.js';
 import {htmlFrame} from './output-view.js';
 const KINDS = new Set([
@@ -42,11 +43,14 @@ export function validateSpec(spec, depth = 0) {
     spec.labels !== undefined &&
     (!Array.isArray(spec.labels) ||
       spec.labels.length > 100 ||
-      spec.labels.some(x => typeof x !== 'string' || x.length > 65536))
+      spec.labels.some(x => typeof x !== 'string' || x.length > MAX_WIDGET_CHARS))
   )
     throw Error('Invalid layout labels.');
   for (const key of ['label', 'text'])
-    if (spec[key] !== undefined && (typeof spec[key] !== 'string' || spec[key].length > 65536))
+    if (
+      spec[key] !== undefined &&
+      (typeof spec[key] !== 'string' || spec[key].length > MAX_WIDGET_CHARS)
+    )
       throw Error('Widget text exceeds its limit.');
   for (const key of ['min', 'max', 'step'])
     if (spec[key] != null && (!Number.isFinite(spec[key]) || Math.abs(spec[key]) > 1e15))
@@ -61,14 +65,16 @@ export function validateSpec(spec, depth = 0) {
     (!Array.isArray(spec.options) ||
       spec.options.length > 1000 ||
       spec.options.some(
-        x => !['string', 'number', 'boolean'].includes(typeof x) || String(x).length > 65536,
+        x =>
+          !['string', 'number', 'boolean'].includes(typeof x) ||
+          String(x).length > MAX_WIDGET_CHARS,
       ))
   )
     throw Error('Invalid widget options.');
   if (spec.children !== undefined && (!Array.isArray(spec.children) || spec.children.length > 100))
     throw Error('Too many widget children.');
   for (const child of spec.children ?? []) validateSpec(child, depth + 1);
-  if (JSON.stringify(spec.value ?? null).length > 65536)
+  if (JSON.stringify(spec.value ?? null).length > MAX_WIDGET_CHARS)
     throw Error('Widget value exceeds its limit.');
   return spec;
 }
@@ -227,7 +233,7 @@ export function renderWidget(container, input, onChange) {
     case 'text_area':
       control = document.createElement('textarea');
       control.value = String(spec.value ?? '');
-      control.maxLength = 65536;
+      control.maxLength = MAX_WIDGET_CHARS;
       control.onchange = () => send(control.value);
       break;
     case 'range_slider': {
@@ -256,7 +262,7 @@ export function renderWidget(container, input, onChange) {
       setBounds(control);
       if (control.type === 'checkbox') control.checked = Boolean(spec.value);
       else control.value = String(spec.value ?? '');
-      control.maxLength = 65536;
+      control.maxLength = MAX_WIDGET_CHARS;
       control.onchange = () =>
         send(
           control.type === 'checkbox'

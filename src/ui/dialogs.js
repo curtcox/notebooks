@@ -1,8 +1,8 @@
 import {kit} from '../fragment-config.mjs';
 import {EXPORTS, exportNotebook} from '../formats/formats.js';
-import {showReport} from '../formats/report.js';
 import {CELL_KINDS, KINDS, disabledReason} from '../model/cell-kinds.js';
-import {$, el} from './dom.js';
+import {el} from './dom.js';
+import {showReport} from './report-view.js';
 
 export function createDownloadDialog(session, failed) {
   const dialog = kit.createDialog('Download notebook', {id: 'download-dialog'});
@@ -21,7 +21,7 @@ export function createDownloadDialog(session, failed) {
           new Blob([source], {type: 'text/plain;charset=utf-8'}),
           'notebook.' + extension,
         );
-        showReport($('report'), report);
+        showReport(report);
         kit.recordStep('downloaded', {format: id});
         dialog.dialog.close();
       } catch (error) {

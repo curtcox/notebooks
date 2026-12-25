@@ -14,6 +14,8 @@ export const MAX_DOCUMENT_BYTES = 5 * MIB;
 export const MAX_IMPORT_BYTES = 50 * MIB;
 /** Largest text shown for one output. */
 export const MAX_OUTPUT_CHARS = MIB;
+/** Longest label, text or value of a widget. src/py/marimo refuses longer values too. */
+export const MAX_WIDGET_CHARS = 65536;
 
 /** Pause after an edit before dependents are analysed and, with Auto-run, run. */
 export const EDIT_DEBOUNCE_MS = 750;
@@ -26,9 +28,11 @@ export const FETCH_LIMIT_MS = 30000;
 
 export const mebibytes = bytes => `${bytes / MIB} MiB`;
 
+const STREAM_LINES = 20000;
 export const WORKER_POLICY = {
   runtime: PYODIDE_URL,
   streamBytes: MIB,
-  streamLines: 20000,
+  streamLines: STREAM_LINES,
+  streamLimit: `${mebibytes(MIB)} / ${STREAM_LINES.toLocaleString('en')} lines`,
   richChars: 12 * MIB,
 };
