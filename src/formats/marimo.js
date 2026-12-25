@@ -1,5 +1,5 @@
 import {cell} from '../model/notebook-markdown.js';
-import {report} from './report.js';
+import {dropOutputsAndMetadata, report} from './report.js';
 export async function importMarimo(source, {kernel} = {}) {
   if (!kernel) throw Error('The Python parser is required to read marimo files.');
   const parsed = await kernel.request('parse-marimo', {source}),
@@ -21,8 +21,6 @@ export async function exportMarimo(model, {kernel} = {}) {
   r.kept.push('Python source and reactive dependencies.');
   r.converted.push(...result.converted);
   r.dropped.push(...result.dropped);
-  if (model.cells.some(c => c.outputs?.length)) r.dropped.push('Outputs.');
-  if (model.frontMatter || Object.keys(model.metadata ?? {}).length)
-    r.dropped.push('Notebook metadata.');
+  dropOutputsAndMetadata(r, model);
   return {source: result.source, report: r};
 }

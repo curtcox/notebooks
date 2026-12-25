@@ -20,6 +20,12 @@ Build-free static browser notebook app. The owner requests direct commits and pu
 Run npm test, npm run test:python, npm run test:browser (BROWSER=firefox/webkit as needed).
 Python tools come from tests/requirements.txt: install it in .venv and put .venv/bin first on PATH.
 npm run format and ruff format fix layout; npm run check and npm run test:python refuse unformatted files.
+npm run check also enforces the architecture, and deploy waits for it:
+
+- npm run lint (eslint.config.mjs) refuses imports across layers (LAYERS), and kind comparisons,
+  notebook state writes, size limits, delays and Pyodide URLs outside the module that owns them.
+  Each message names the owner. Use the owner; change a rule only when the design changes.
+- npm run duplicates (.jscpd.json) refuses repeated code over 0.2% of lines. Share it, don't raise the limit.
 TEST_PACKAGES=1 npm test exercises the pinned Python runtime. npm run test:formats checks real format tools.
 After shipped changes: npm run docs, npm run gallery when examples change, npm run offline, npm run check.
 Never claim deployment without checking the workflow and live page.

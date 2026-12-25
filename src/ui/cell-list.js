@@ -157,7 +157,7 @@ export class CellList {
     );
   }
   mountEditor(id) {
-    const cell = this.model.cells.find(c => c.id === id),
+    const cell = this.model.find(id),
       view = this.nodes.get(id);
     if (!cell || !view || this.editors.has(id) || view.editor.hidden) return;
     const editor = ace.edit(view.editor);
@@ -217,7 +217,7 @@ export class CellList {
       editor.destroy();
       this.editors.delete(id);
       const view = this.nodes.get(id);
-      view.editor.textContent = this.model.cells.find(c => c.id === id)?.source ?? '';
+      view.editor.textContent = this.model.find(id)?.source ?? '';
     }
   }
   edit(id) {
@@ -229,7 +229,7 @@ export class CellList {
     this.editors.get(id)?.focus();
   }
   finishEdit(id) {
-    const cell = this.model.cells.find(c => c.id === id);
+    const cell = this.model.find(id);
     if (cell && isRendered(cell.kind)) {
       this.releaseEditor(id);
       this.update(id);
@@ -251,7 +251,7 @@ export class CellList {
     }
   }
   update(id) {
-    const cell = this.model.cells.find(c => c.id === id),
+    const cell = this.model.find(id),
       view = this.nodes.get(id);
     if (!cell || !view) return;
     view.state.textContent = cell.options.disabled
@@ -284,7 +284,7 @@ export class CellList {
   }
   async key(e) {
     if (e.target.closest('.ace_editor,input,textarea,select,button')) return;
-    const cell = this.model.cells.find(c => c.id === this.selected);
+    const cell = this.model.find(this.selected);
     if (!cell) return;
     const i = this.model.cells.indexOf(cell),
       key = e.key.toLowerCase();

@@ -11,3 +11,9 @@ export function describeReport(value) {
     ),
   ].join('\n');
 }
+/** Notes the outputs and notebook metadata that a Python file cannot hold. */
+export function dropOutputsAndMetadata(value, model) {
+  if (model.cells.some(c => c.outputs?.length)) value.dropped.push('Outputs.');
+  if (model.frontMatter || Object.keys(model.metadata ?? {}).length)
+    value.dropped.push('Notebook metadata and front matter.');
+}

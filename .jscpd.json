@@ -1,0 +1,8 @@
+{
+  "path": ["src", "scripts", "tests"],
+  "ignore": ["src/examples.js", "**/__pycache__/**", "tests/fixtures/**"],
+  "minTokens": 40,
+  "minLines": 4,
+  "threshold": 0.2,
+  "reporters": ["console"]
+}

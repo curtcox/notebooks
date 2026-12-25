@@ -9,7 +9,7 @@
     "test:browser": "node tests/browser/all.mjs",
     "test:contracts": "playwright test --config vendor/fragment-kit-v0.12.1/testing/playwright.config.js",
     "test:formats": "node scripts/format-fixtures.mjs && python3 tests/cross_tools.py",
-    "check": "npm run -s format:check && npm run -s lint && node scripts/check.mjs && tasklines check --strict TASKS.md",
+    "check": "npm run -s format:check && npm run -s lint && npm run -s duplicates && node scripts/check.mjs && tasklines check --strict TASKS.md",
     "docs": "node scripts/render-docs.mjs",
     "offline": "node scripts/update-offline.mjs",
     "gallery": "node scripts/render-gallery.mjs",
@@ -17,12 +17,14 @@
     "format": "prettier --write src scripts tests *.mjs",
     "format:check": "prettier --check src scripts tests *.mjs",
     "lint:python": "python3 -m ruff check src/py tests && python3 -m ruff format --check src/py tests",
+    "duplicates": "jscpd",
     "lint": "eslint --max-warnings 0 ."
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
     "ace-builds": "1.43.3",
     "eslint": "10.17.0",
+    "jscpd": "5.4.4",
     "katex": "0.19.1",
     "markdown-it": "14.3.3",
     "prettier": "3.10.3",

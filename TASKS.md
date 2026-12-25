@@ -73,14 +73,16 @@ Tools in `npm run check` and CI that would have flagged the cleanup findings
   Already so: the shared test.yml@v2 unit job runs npm run check, and deploy.yml's deploy needs that job. Seen in the log of run 51427535473. Finding 11 in todo/architecture.md corrected
 - [x] Formatter check in npm run check ^format-check needs:js after:arch-tools-survey,readable-source who:claude done:2026-12-24
   npm run check starts with prettier --check over src, scripts, tests and the root modules; CI runs it before deploy
-- [/] Duplicate code and duplicate literal detection in npm run check, with a threshold ^dup-check needs:js after:arch-tools-survey who:claude
+- [x] Duplicate code and duplicate literal detection in npm run check, with a threshold ^dup-check needs:js after:arch-tools-survey who:claude done:2026-12-24
+  npm run duplicates (jscpd 5.4.4) in npm run check, limit 0.2% of lines; literals are covered by ^bypass-lint, see todo/architecture.md
 - [x] Module-boundary rules in npm run check: who may import the kit, write model state, or reach the kernel ^layer-check needs:js after:arch-tools-survey,split-app who:claude done:2026-12-24
   eslint.config.mjs LAYERS: what each folder may not import; tried on 13 pretend files
 - [x] Lint rules for bypass patterns: literal kind comparisons, policy literals and model-state writes outside their owners ^bypass-lint needs:js after:arch-tools-survey,kind-registry,policy-constants,model-state who:claude done:2026-12-24
   eslint.config.mjs: kind comparisons, state writes, and size, delay and Pyodide literals outside their owners
 - [x] Python lint for src/py/ in npm run test:python or npm run check ^python-lint needs:python after:arch-tools-survey who:claude done:2026-12-24
   npm run test:python runs ruff check and ruff format --check first (Ruff 0.17.8 in tests/requirements.txt), in CI too. The 19 findings are fixed; one blind except is kept with its reason, since cells may raise anything
-- [ ] Document the architecture checks in AGENTS.md Checks, and confirm they gate deploy ^arch-checks-release needs:docs after:check-in-ci,format-check,dup-check,layer-check,bypass-lint,python-lint
+- [x] Document the architecture checks in AGENTS.md Checks, and confirm they gate deploy ^arch-checks-release needs:docs after:check-in-ci,format-check,dup-check,layer-check,bypass-lint,python-lint who:claude done:2026-12-24
+  AGENTS.md Checks; deploy.yml needs the shared test job, which runs npm run check
 - [ ] Update test tools with security alerts: marimo to 0.23.15 or later in tests/requirements.txt, and ws through npm audit fix ^dev-dep-alerts needs:python
 - [x] Make gallery renders repeatable: fixed matplotlib date and SVG id salt, and no object address in the marimo preview ^gallery-repeatable needs:js who:claude done:2026-12-24
   Two renders in a row were byte-identical; the marimo preview now shows its text

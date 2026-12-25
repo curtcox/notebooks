@@ -1,6 +1,6 @@
 import {CELL_KINDS, MAGICS, PLAIN_KINDS, isCode, splitMagic} from '../model/cell-kinds.js';
 import {cell} from '../model/notebook-markdown.js';
-import {report} from './report.js';
+import {dropOutputsAndMetadata, report} from './report.js';
 const CELL = new RegExp(`^# %%(?:\\s+\\[(${PLAIN_KINDS.join('|')})\\])?(?:\\s+(.*))?$`);
 const COMMENTED_MAGIC = new RegExp(`^# (%%(?:${MAGICS.join('|')}).*|%\\w+.*)$`, 'gm');
 export function importPercent(source) {
@@ -57,9 +57,7 @@ export function exportPercent(model) {
   r.kept.push('Source, cell kinds and mode.');
   if (model.cells.some(c => c.id || c.options.name))
     r.dropped.push('Cell ids and marimo function names.');
-  if (model.cells.some(c => c.outputs?.length)) r.dropped.push('Outputs.');
-  if (model.frontMatter || Object.keys(model.metadata ?? {}).length)
-    r.dropped.push('Notebook/front-matter metadata.');
+  dropOutputsAndMetadata(r, model);
   if (model.cells.some(c => Object.keys(c.attachments ?? {}).length))
     r.converted.push('Attachments inlined as data URLs.');
   return {

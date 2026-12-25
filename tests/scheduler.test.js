@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {buildGraph, descendants} from '../src/kernels/graph.js';
-import {Epoch} from '../src/epoch.js';
 import {Scheduler} from '../src/kernels/scheduler.js';
+import {Notebook} from '../src/model/notebook.js';
 const c = (id, kind = 'python') => ({
     id,
     kind,
@@ -12,6 +12,16 @@ const c = (id, kind = 'python') => ({
     status: 'idle',
   }),
   a = (defs = [], refs = [], deletes = []) => ({defs, refs, deletes});
+/** Cell b reads what cell a below it defines. */
+const dependents = () => [c('b'), c('a')],
+  analyzeDependents = async () => [a(['y'], ['x']), a(['x'])];
+/** A scheduler for a real notebook and a kernel that does only what the test adds. */
+function schedule(cells, kernel, mode = 'reactive') {
+  const model = new Notebook();
+  model.load({src: '', notebook: {mode}}, {cells});
+  const idle = {resetInput: async () => {}, deleteNames: async () => {}};
+  return {model, scheduler: new Scheduler({model, kernel: {...idle, ...kernel}})};
+}
 test('graph follows defs rather than visual order and propagates descendants', () => {
   const graph = buildGraph([c('b'), c('a'), c('c')], [a(['y'], ['x']), a(['x']), a([], ['y'])]);
   assert.deepEqual(graph.order, ['a', 'b', 'c']);
@@ -27,12 +37,10 @@ test('multiple definitions, cycles, deletion and language isolation', () => {
   assert.equal(buildGraph([c('a'), c('b', 'r')], [a(['x']), a(['x'])]).errors.size, 0);
 });
 test('reactive error skips descendants; linear ignores graph errors', async () => {
-  const cells = [c('b'), c('a')],
+  const cells = dependents(),
     runs = [],
     kernel = {
-      analyze: async () => [a(['y'], ['x']), a(['x'])],
-      resetInput: async () => {},
-      deleteNames: async () => {},
+      analyze: analyzeDependents,
       run: async cell => {
         runs.push(cell.id);
         return {
@@ -42,8 +50,7 @@ test('reactive error skips descendants; linear ignores graph errors', async () =
         };
       },
     };
-  const model = {cells, settings: {mode: 'reactive', stdin: ''}, changes: new Epoch()};
-  const scheduler = new Scheduler({model, kernel});
+  const {model, scheduler} = schedule(cells, kernel);
   await scheduler.run();
   assert.deepEqual(runs, ['a']);
   assert.equal(cells[0].status, 'stale');
@@ -52,21 +59,16 @@ test('reactive error skips descendants; linear ignores graph errors', async () =
   assert.deepEqual(runs, ['a', 'b', 'a']);
 });
 test('manual reactive selection resolves stale ancestors', async () => {
-  const cells = [c('b'), c('a')],
+  const cells = dependents(),
     runs = [],
     kernel = {
-      analyze: async () => [a(['y'], ['x']), a(['x'])],
-      resetInput: async () => {},
-      deleteNames: async () => {},
+      analyze: analyzeDependents,
       run: async cell => {
         runs.push(cell.id);
         return {ok: true};
       },
     };
-  const scheduler = new Scheduler({
-    model: {cells, settings: {mode: 'reactive'}, changes: new Epoch()},
-    kernel,
-  });
+  const {scheduler} = schedule(cells, kernel);
   await scheduler.run({ids: ['b']});
   assert.deepEqual(runs, ['a', 'b']);
 });
@@ -76,17 +78,13 @@ test('reactive batch removes obsolete definitions before any dependent can read 
   let first = true;
   const kernel = {
     analyze: async () => (first ? [a(['z'], ['x']), a(['x'])] : [a(['z'], ['x']), a(['y'])]),
-    resetInput: async () => {},
     deleteNames: async names => events.push(['delete', ...names]),
     run: async cell => {
       events.push(['run', cell.id]);
       return {ok: true};
     },
   };
-  const scheduler = new Scheduler({
-    model: {cells, settings: {mode: 'reactive', stdin: ''}, changes: new Epoch()},
-    kernel,
-  });
+  const {scheduler} = schedule(cells, kernel);
   await scheduler.run();
   first = false;
   events.length = 0;
@@ -101,14 +99,10 @@ test('disabling a defining cell removes its old names before a selected consumer
     deleted = [],
     kernel = {
       analyze: async () => [a(['x']), a(['y'], ['x'])],
-      resetInput: async () => {},
       deleteNames: async names => deleted.push(...names),
       run: async () => ({ok: true}),
     };
-  const scheduler = new Scheduler({
-    model: {cells, settings: {mode: 'reactive', stdin: ''}, changes: new Epoch()},
-    kernel,
-  });
+  const {scheduler} = schedule(cells, kernel);
   await scheduler.run();
   cells[0].options.disabled = true;
   deleted.length = 0;
@@ -117,10 +111,7 @@ test('disabling a defining cell removes its old names before a selected consumer
 });
 test('linear analysis leaves duplicate definitions advisory instead of marking cells as errors', async () => {
   const cells = [c('a'), c('b')],
-    scheduler = new Scheduler({
-      model: {cells, settings: {mode: 'linear'}, changes: new Epoch()},
-      kernel: {analyze: async () => [a(['x']), a(['x'])]},
-    });
+    {scheduler} = schedule(cells, {analyze: async () => [a(['x']), a(['x'])]}, 'linear');
   await scheduler.analyze();
   assert.equal(scheduler.graph.errors.size, 2);
   assert.ok(cells.every(cell => !cell.error && cell.status !== 'error'));
@@ -132,7 +123,6 @@ test('moving a definition between cells never deletes its newly computed value',
   const kernel = {
     analyze: async () =>
       moved ? [a(['x']), a(['y']), a([], ['x', 'y'])] : [a(['y']), a(['x']), a([], ['x', 'y'])],
-    resetInput: async () => {},
     deleteNames: async names => {
       for (const name of names) namespace.delete(name);
     },
@@ -147,10 +137,7 @@ test('moving a definition between cells never deletes its newly computed value',
       return {ok: true};
     },
   };
-  const scheduler = new Scheduler({
-    model: {cells, settings: {mode: 'reactive'}, changes: new Epoch()},
-    kernel,
-  });
+  const {scheduler} = schedule(cells, kernel);
   await scheduler.run();
   moved = true;
   await scheduler.run();

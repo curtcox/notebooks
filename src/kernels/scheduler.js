@@ -51,7 +51,7 @@ export class Scheduler {
   }
   mark(ids) {
     for (const id of descendants(this.graph, ids)) {
-      const cell = this.model.cells.find(c => c.id === id);
+      const cell = this.model.find(id);
       if (cell) {
         markStale(cell);
         this.onChange(id);
@@ -107,7 +107,7 @@ export class Scheduler {
       if (reactive && selected && !descendantsOnly) {
         const visit = id => {
           for (const parent of this.graph.nodes.get(id)?.parents ?? []) {
-            const c = this.model.cells.find(c => c.id === parent);
+            const c = this.model.find(parent);
             if (c && !isCurrent(c) && !wanted.has(parent)) {
               wanted.add(parent);
               visit(parent);

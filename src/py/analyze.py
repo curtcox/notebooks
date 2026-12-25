@@ -268,11 +268,16 @@ class Locals(ast.NodeTransformer):
             if arg and arg.annotation:
                 arg.annotation = self.visit(arg.annotation)
 
-    def visit_FunctionDef(self, node):
+    def definition(self, node):
+        """Rename a function or class, and enter its type parameters. Returns its old name."""
         original = node.name
         node.name = self.name(original)
         node.decorator_list = [self.visit(expr) for expr in node.decorator_list]
         self.comprehension_locals.append({param.name for param in getattr(node, "type_params", [])})
+        return original
+
+    def visit_FunctionDef(self, node):
+        original = self.definition(node)
         self.arguments(node.args)
         if node.returns:
             node.returns = self.visit(node.returns)
@@ -282,10 +287,7 @@ class Locals(ast.NodeTransformer):
     visit_AsyncFunctionDef = visit_FunctionDef
 
     def visit_ClassDef(self, node):
-        original = node.name
-        node.name = self.name(original)
-        node.decorator_list = [self.visit(expr) for expr in node.decorator_list]
-        self.comprehension_locals.append({param.name for param in getattr(node, "type_params", [])})
+        original = self.definition(node)
         node.bases = [self.visit(expr) for expr in node.bases]
         node.keywords = [self.visit(keyword) for keyword in node.keywords]
         self.comprehension_locals.pop()
