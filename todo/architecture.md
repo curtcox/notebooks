@@ -35,8 +35,9 @@ Inside the app, however, core ideas are restated procedurally in many places:
 9. **Dense source**: 48 lines in `src/` and `scripts/` exceed 400 characters, which hides
    duplication and makes diffs hard to review.
 10. **Test hook**: browser tests drive `globalThis.NotebookOnline`, which pulls internals outward.
-11. **CI does not run `npm run check`**; `.github/workflows/test.yml` and `deploy.yml` run tests
-    only, so drift checks and any new architecture checks are not enforced on push or release.
+11. **CI and `npm run check`** (corrected 2026-12-24): the review said CI runs tests only. The
+    shared `test.yml` that both workflows call has run `npm run check` in its unit job since `v2`,
+    and `deploy.yml` needs that job, so whatever joins `npm run check` gates deploy.
 
 ## Intended design
 
@@ -64,4 +65,4 @@ offline and vendor rules):
 - project lint rules for bypass patterns: literal kind comparisons outside the kind table, numeric
   policy literals outside the policy module, assignments to `model.*`/`cell.status` outside the model;
 - Python lint (for example Ruff) for `src/py/`;
-- running `npm run check` and the new checks in CI before deploy.
+- running the new checks from `npm run check`, which CI already runs before deploy (finding 11).

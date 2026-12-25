@@ -59,13 +59,15 @@ Tools in `npm run check` and CI that would have flagged the cleanup findings
 ([todo/architecture.md](todo/architecture.md), "Checks to prevent recurrence").
 
 - [ ] Survey tools that would have flagged the cleanup findings (formatter, duplication, module boundaries, bypass lint, Python lint); record choices and pins in todo/architecture.md ^arch-tools-survey needs:js
-- [/] Run npm run check in CI before deploy (test.yml and deploy.yml run tests only) ^check-in-ci needs:js who:claude
+- [x] Run npm run check in CI before deploy (test.yml and deploy.yml run tests only) ^check-in-ci needs:js who:claude done:2026-12-24
+  Already so: the shared test.yml@v2 unit job runs npm run check, and deploy.yml's deploy needs that job. Seen in the log of run 51427535473. Finding 11 in todo/architecture.md corrected
 - [ ] Formatter check in npm run check ^format-check needs:js after:arch-tools-survey,readable-source
 - [ ] Duplicate code and duplicate literal detection in npm run check, with a threshold ^dup-check needs:js after:arch-tools-survey
 - [ ] Module-boundary rules in npm run check: who may import the kit, write model state, or reach the kernel ^layer-check needs:js after:arch-tools-survey,split-app
 - [ ] Lint rules for bypass patterns: literal kind comparisons, policy literals and model-state writes outside their owners ^bypass-lint needs:js after:arch-tools-survey,kind-registry,policy-constants,model-state
 - [ ] Python lint for src/py/ in npm run test:python or npm run check ^python-lint needs:python after:arch-tools-survey
 - [ ] Document the architecture checks in AGENTS.md Checks, and confirm they gate deploy ^arch-checks-release needs:docs after:check-in-ci,format-check,dup-check,layer-check,bypass-lint,python-lint
+- [ ] Update test tools with security alerts: marimo to 0.23.15 or later in tests/requirements.txt, and ws through npm audit fix ^dev-dep-alerts needs:python
 
 ## Owner decisions
 
