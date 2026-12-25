@@ -1,19 +1,19 @@
 import {KINDS} from './cell-kinds.js';
+import {markStale} from './cell-state.js';
 import {parse, serialize, cell} from './notebook-markdown.js';
 import {MAX_DOCUMENT_BYTES, mebibytes} from '../policy.js';
-export function normalize(value) {
-  if (typeof value?.src !== 'string') throw Error('Notebook source must be text.');
-  const settings = value.notebook ?? {},
-    mode = settings.mode ?? 'reactive';
+function normalizeSettings(settings) {
+  const mode = settings.mode ?? 'reactive';
   if (!['reactive', 'linear'].includes(mode)) throw Error('Mode must be reactive or linear.');
   if (settings.stdin != null && typeof settings.stdin !== 'string')
     throw Error('Program input must be text.');
   if (settings.autorun != null && typeof settings.autorun !== 'boolean')
     throw Error('Auto-run must be true or false.');
-  const doc = {
-    src: value.src,
-    notebook: {mode, autorun: settings.autorun ?? mode === 'reactive', stdin: settings.stdin ?? ''},
-  };
+  return {mode, autorun: settings.autorun ?? mode === 'reactive', stdin: settings.stdin ?? ''};
+}
+export function normalize(value) {
+  if (typeof value?.src !== 'string') throw Error('Notebook source must be text.');
+  const doc = {src: value.src, notebook: normalizeSettings(value.notebook ?? {})};
   if (new TextEncoder().encode(JSON.stringify(doc)).length > MAX_DOCUMENT_BYTES)
     throw Error(`Notebook exceeds the ${mebibytes(MAX_DOCUMENT_BYTES)} limit.`);
   return doc;
@@ -24,10 +24,25 @@ export class Notebook {
     this.undoStack = [];
     this.load(doc);
   }
-  load(doc) {
+  /** Open a document. An importer also passes what the source text cannot hold. */
+  load(doc, {cells, metadata = {}, frontMatter} = {}) {
     this.undoStack = [];
     const normalized = normalize(doc);
-    Object.assign(this, parse(normalized.src), {settings: normalized.notebook, metadata: {}});
+    Object.assign(this, parse(normalized.src), {settings: normalized.notebook, metadata});
+    if (cells) this.cells = cells;
+    if (frontMatter !== undefined) this.frontMatter = frontMatter;
+    this.revision++;
+  }
+  find(id) {
+    return this.cells.find(item => item.id === id);
+  }
+  /** Change settings that leave the cells and their graph alone. */
+  updateSettings(changes) {
+    this.settings = normalizeSettings({...this.settings, ...changes});
+  }
+  /** Reactive notebooks start with Auto-run on, linear ones with it off. */
+  setMode(mode) {
+    this.updateSettings({mode, autorun: mode === 'reactive'});
     this.revision++;
   }
   snapshot() {
@@ -84,10 +99,28 @@ export class Notebook {
   setKind(id, kind) {
     if (!KINDS.includes(kind)) throw Error('Unknown cell kind.');
     this.saveUndo();
-    const item = this.cells.find(item => item.id === id);
+    const item = this.find(id);
     item.kind = kind;
     item.outputs = [];
-    item.status = 'stale';
+    markStale(item);
     this.revision++;
+  }
+  editCell(id, source) {
+    const item = this.find(id);
+    item.source = source;
+    markStale(item);
+    this.revision++;
+  }
+  toggleOption(id, option) {
+    const {options} = this.find(id);
+    options[option] = !options[option];
+    this.revision++;
+  }
+  /** Write the id into the source, so that a link to the cell survives sharing. */
+  keepId(id) {
+    this.find(id).options.id = id;
+  }
+  clearOutputs(id) {
+    this.find(id).outputs = [];
   }
 }

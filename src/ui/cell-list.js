@@ -1,4 +1,5 @@
 import {CELL_KINDS, KINDS, isRendered} from '../model/cell-kinds.js';
+import {hasFailed} from '../model/cell-state.js';
 import {renderMarkdown} from './markdown-view.js';
 import {htmlFrame, renderOutput} from './output-view.js';
 const el = (tag, text, cls) => {
@@ -93,12 +94,11 @@ export class CellList {
         this.onStructure();
       });
       action(cell.options.disabled ? 'Enable' : 'Disable', () => {
-        cell.options.disabled = !cell.options.disabled;
-        this.model.revision++;
+        this.model.toggleOption(cell.id, 'disabled');
         this.onStructure(cell.id);
       });
       action(cell.options['hide-code'] ? 'Show code' : 'Hide code', () => {
-        cell.options['hide-code'] = !cell.options['hide-code'];
+        this.model.toggleOption(cell.id, 'hide-code');
         this.onStructure(cell.id);
       });
       action('Run all above', () =>
@@ -108,7 +108,7 @@ export class CellList {
         this.onRun(null, {ids: this.model.cells.slice(index + 1).map(c => c.id)}),
       );
       action('Clear output', () => {
-        cell.outputs = [];
+        this.model.clearOutputs(cell.id);
         this.update(cell.id);
       });
       action('Insert above', () => {
@@ -117,7 +117,7 @@ export class CellList {
       });
       action('Ask AI about cell', () => this.onAsk?.(cell));
       action('Copy cell link', () => {
-        cell.options.id = cell.id;
+        this.model.keepId(cell.id);
         this.onEdit(cell.id, {run: false});
         const url = new URL(location.href);
         url.searchParams.set('cell', cell.id);
@@ -174,9 +174,7 @@ export class CellList {
     });
     editor.setValue(cell.source, -1);
     editor.session.on('change', () => {
-      cell.source = editor.getValue();
-      cell.status = 'stale';
-      this.model.revision++;
+      this.model.editCell(cell.id, editor.getValue());
       this.onEdit(cell.id);
     });
     editor.commands.addCommand({
@@ -259,7 +257,7 @@ export class CellList {
     view.state.textContent = cell.options.disabled
       ? 'disabled'
       : (cell.error?.split('\n').filter(Boolean).at(-1) ?? cell.status);
-    view.state.classList.toggle('error', Boolean(cell.error) || cell.status === 'error');
+    view.state.classList.toggle('error', hasFailed(cell));
     view.number.textContent =
       this.model.settings.mode === 'linear' && cell.executionCount != null
         ? `[${cell.executionCount}]`

@@ -1,4 +1,17 @@
 import {canRun, disabledReason, isCode} from '../model/cell-kinds.js';
+import {
+  isCurrent,
+  markBlocked,
+  markDisabled,
+  markKernelGone,
+  markPossiblyStale,
+  markQueued,
+  markRunning,
+  markStale,
+  recordAnalysis,
+  recordFailure,
+  recordResult,
+} from '../model/cell-state.js';
 import {AUTOMATIC_LIMIT_MS, EDIT_DEBOUNCE_MS} from '../policy.js';
 import {buildGraph, descendants} from './graph.js';
 export class Scheduler {
@@ -27,10 +40,10 @@ export class Scheduler {
     if (revision !== this.model.revision) throw Error('Notebook changed during analysis.');
     this.graph = buildGraph(cells, analyses);
     cells.forEach((cell, i) => {
-      cell.analysis = analyses[i];
-      cell.error =
+      // Graph errors only advise in linear mode.
+      const error =
         this.model.settings.mode === 'reactive' ? this.graph.errors.get(cell.id) : undefined;
-      if (cell.error) cell.status = 'error';
+      recordAnalysis(cell, analyses[i], error);
       this.onChange(cell.id);
     });
     return this.graph;
@@ -39,7 +52,7 @@ export class Scheduler {
     for (const id of descendants(this.graph, ids)) {
       const cell = this.model.cells.find(c => c.id === id);
       if (cell) {
-        cell.status = 'stale';
+        markStale(cell);
         this.onChange(id);
       }
     }
@@ -94,7 +107,7 @@ export class Scheduler {
         const visit = id => {
           for (const parent of this.graph.nodes.get(id)?.parents ?? []) {
             const c = this.model.cells.find(c => c.id === parent);
-            if (c && c.status !== 'ok' && !wanted.has(parent)) {
+            if (c && !isCurrent(c) && !wanted.has(parent)) {
               wanted.add(parent);
               visit(parent);
             }
@@ -124,8 +137,7 @@ export class Scheduler {
         if (version !== this.version) return;
         if (!wanted.has(cell.id) || !isCode(cell.kind) || cell.options.disabled) continue;
         if (disabledReason(cell.kind)) {
-          cell.status = 'disabled';
-          cell.error = disabledReason(cell.kind);
+          markDisabled(cell, disabledReason(cell.kind));
           failed.add(cell.id);
           this.onChange(cell.id);
           continue;
@@ -135,15 +147,12 @@ export class Scheduler {
           (this.graph.errors.has(cell.id) ||
             [...this.graph.nodes.get(cell.id).parents].some(p => failed.has(p)))
         ) {
-          cell.status = 'stale';
-          cell.error = this.graph.errors.get(cell.id) ?? 'Stale (ancestor error or stopped)';
+          markBlocked(cell, this.graph.errors.get(cell.id) ?? 'Stale (ancestor error or stopped)');
           failed.add(cell.id);
           this.onChange(cell.id);
           continue;
         }
-        cell.outputs = [];
-        cell.error = null;
-        cell.status = 'queued';
+        markQueued(cell);
         this.current = cell;
         this.onChange(cell.id);
         // Reactive names were removed together before the batch. Deleting again here
@@ -151,20 +160,18 @@ export class Scheduler {
         const result = await this.kernel.run(cell, {reactive});
         this.clearLimit();
         if (version !== this.version) return;
-        cell.executionCount = result.executionCount;
-        cell.status = result.ok ? (result.stopped ? 'stopped' : 'ok') : 'error';
-        cell.error = result.error;
+        const complete = recordResult(cell, result);
         this.previousDefs.set(cell.id, cell.analysis?.defs ?? []);
-        if (!result.ok || result.stopped) failed.add(cell.id);
+        if (!complete) failed.add(cell.id);
         this.onChange(cell.id);
         if (!reactive && cell.analysis) {
           for (const other of this.model.cells)
             if (
               other !== cell &&
               other.analysis?.refs.some(ref => cell.analysis.defs.includes(ref)) &&
-              other.status === 'ok'
+              isCurrent(other)
             ) {
-              other.status = 'possibly stale';
+              markPossiblyStale(other);
               this.onChange(other.id);
             }
         }
@@ -179,8 +186,7 @@ export class Scheduler {
     } catch (error) {
       if (version === this.version) {
         if (this.current) {
-          this.current.status = 'error';
-          this.current.error = error.message;
+          recordFailure(this.current, error.message);
           this.onChange(this.current.id);
         }
         this.onStatus(error.message);
@@ -195,7 +201,7 @@ export class Scheduler {
     }
   }
   running() {
-    this.current.status = 'running';
+    markRunning(this.current);
     this.onChange(this.current.id);
     if (this.automatic) {
       this.started = Date.now();
@@ -225,7 +231,7 @@ export class Scheduler {
     this.previousDefs.clear();
     for (const cell of this.model.cells)
       if (isCode(cell.kind)) {
-        cell.status = this.model.settings.mode === 'reactive' ? 'stale' : 'previous kernel';
+        markKernelGone(cell, this.model.settings.mode);
         this.onChange(cell.id);
       }
     this.onStatus(reason);

@@ -2,6 +2,7 @@ import {kit, config, type, urlState} from './fragment-config.mjs';
 import {Notebook} from './model/notebook.js';
 import {EDIT_DEBOUNCE_MS, FETCH_LIMIT_MS, MAX_IMPORT_BYTES, mebibytes} from './policy.js';
 import {CELL_KINDS, KINDS, disabledReason, isRendered} from './model/cell-kinds.js';
+import {applyOutput, needsRun} from './model/cell-state.js';
 import {serialize} from './model/notebook-markdown.js';
 import {CellList} from './ui/cell-list.js';
 import {examples} from './examples.js';
@@ -61,14 +62,9 @@ function load(doc, {imported = false, result} = {}) {
   aiUI?.cancel();
   clearTimeout(sourceTimer);
   loadRevision++;
-  model.load(doc);
-  if (imported) model.settings.autorun = false;
-  if (result) {
-    if (result.cells) model.cells = result.cells;
-    model.metadata = result.metadata ?? {};
-    model.frontMatter = result.frontMatter ?? model.frontMatter;
-    showReport($('report'), result.report);
-  }
+  model.load(doc, result);
+  if (imported) model.updateSettings({autorun: false});
+  if (result) showReport($('report'), result.report);
   drafts.opened();
   savedCID = null;
   saveFingerprint = null;
@@ -115,24 +111,11 @@ const kernel = new PythonClient({
     if (event.type === 'status') status(event.text);
     else if (event.type === 'running') scheduler.running();
     else if (event.type === 'output') {
-      const cell = model.cells.find(c => c.id === event.id);
-      if (!cell) return;
       const output = {...event.output, kernelGeneration: event.generation};
-      if (output.output_type === 'state_change') {
-        scheduler.stateEvents.add(output.owner);
-        return;
-      }
-      if (output.output_type === 'clear_output') cell.outputs = [];
-      else if (output.output_type === 'update_display_data') {
-        const displayId = output.transient?.display_id;
-        for (const item of model.cells)
-          for (let i = 0; i < item.outputs.length; i++)
-            if (displayId && item.outputs[i].transient?.display_id === displayId) {
-              item.outputs[i] = {...output, output_type: item.outputs[i].output_type};
-              cells.update(item.id);
-            }
-      } else cell.outputs.push(output);
-      cells.update(cell.id);
+      if (output.output_type === 'state_change') scheduler.stateEvents.add(output.owner);
+      else
+        for (const cell of new Set(applyOutput(model.cells, event.id, output)))
+          cells.update(cell.id);
     } else if (event.type === 'fatal') failed(Error(event.error), 'Starting Python');
   },
 });
@@ -214,9 +197,7 @@ const shell = kit.createShell({
       extra: true,
       onClick: () =>
         scheduler.run({
-          ids: model.cells
-            .filter(c => ['stale', 'idle', 'error'].includes(c.status))
-            .map(c => c.id),
+          ids: model.cells.filter(needsRun).map(c => c.id),
         }),
     },
     {
@@ -276,9 +257,7 @@ mode.onchange = () => {
     return;
   }
   scheduler.stop();
-  model.settings.mode = mode.value;
-  model.settings.autorun = mode.value === 'reactive';
-  model.revision++;
+  model.setMode(mode.value);
   syncSettings();
   structure(undefined, {run: false});
   if (confirm('Restart and run all cells now?')) void scheduler.run();
@@ -289,7 +268,7 @@ auto.id = 'autorun';
 const autoLabel = document.createElement('label');
 autoLabel.append(auto, document.createTextNode('Auto-run'));
 auto.onchange = () => {
-  model.settings.autorun = auto.checked;
+  model.updateSettings({autorun: auto.checked});
   changed(undefined, {run: false});
 };
 shell.toolbar.insertBefore(mode, $('add-cell'));
@@ -301,7 +280,7 @@ function syncSettings() {
   $('stdin').value = model.settings.stdin;
 }
 $('stdin').oninput = () => {
-  model.settings.stdin = $('stdin').value;
+  model.updateSettings({stdin: $('stdin').value});
   changed(undefined, {run: false});
 };
 const newCellDialog = kit.createDialog('Add a cell', {id: 'add-cell-dialog'});
@@ -618,7 +597,7 @@ async function openAi(cell) {
           model.saveUndo();
           scheduler.stop('AI change accepted — use Run to execute.');
           model.editSource(doc.src);
-          model.settings = {...doc.notebook};
+          model.updateSettings(doc.notebook);
           cells.render();
           syncSettings();
           syncSource();
@@ -660,7 +639,7 @@ async function openLocation() {
       mode: model.settings.mode,
     });
     if (!intent.run) {
-      model.settings.autorun = false;
+      model.updateSettings({autorun: false});
       syncSettings();
     }
     const suggested = new URL(location.href).searchParams.get('open');

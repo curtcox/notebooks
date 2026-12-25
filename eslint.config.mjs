@@ -21,6 +21,27 @@ const KIND_COMPARISON = {
   message: 'Ask src/model/cell-kinds.js what a kind means instead of comparing it.',
 };
 
+const STATE_OWNER = 'Only src/model/ changes the notebook: use its methods or cell-state.js.';
+const STATE_WRITES = [
+  {
+    selector:
+      'AssignmentExpression[left.property.name=/^(status|outputs|error|executionCount|analysis)$/][left.object.type!="ThisExpression"]',
+    message: STATE_OWNER,
+  },
+  {
+    selector:
+      'AssignmentExpression[left.property.name=/^(cells|settings|metadata|frontMatter|undoStack)$/]' +
+      ':matches([left.object.name="model"], [left.object.property.name="model"])',
+    message: STATE_OWNER,
+  },
+  {
+    selector:
+      'AssignmentExpression:matches([left.object.property.name="settings"], [left.object.property.name="options"])',
+    message: STATE_OWNER,
+  },
+  {selector: 'UpdateExpression[argument.property.name="revision"]', message: STATE_OWNER},
+];
+
 export default [
   {
     ignores: [
@@ -50,7 +71,15 @@ export default [
     files: ['**/*.cjs'],
     languageOptions: {globals: globals('require __dirname'), sourceType: 'commonjs'},
   },
-  {files: ['src/**'], rules: {'no-restricted-syntax': ['error', KIND_COMPARISON]}},
+  {
+    files: ['src/**'],
+    rules: {'no-restricted-syntax': ['error', KIND_COMPARISON, ...STATE_WRITES]},
+  },
+  {
+    // The model owns its state, and importers build new cells before the model takes them.
+    files: ['src/model/**', 'src/formats/**'],
+    rules: {'no-restricted-syntax': ['error', KIND_COMPARISON]},
+  },
   {files: ['src/offline-extras.js'], languageOptions: {globals: WORKER, sourceType: 'script'}},
   {
     // Runs inside the sandbox as text, so it cannot import the kind table.
