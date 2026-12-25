@@ -59,7 +59,7 @@ Tools in `npm run check` and CI that would have flagged the cleanup findings
 ([todo/architecture.md](todo/architecture.md), "Checks to prevent recurrence").
 
 - [ ] Survey tools that would have flagged the cleanup findings (formatter, duplication, module boundaries, bypass lint, Python lint); record choices and pins in todo/architecture.md ^arch-tools-survey needs:js
-- [ ] Run npm run check in CI before deploy (test.yml and deploy.yml run tests only) ^check-in-ci needs:js
+- [/] Run npm run check in CI before deploy (test.yml and deploy.yml run tests only) ^check-in-ci needs:js who:claude
 - [ ] Formatter check in npm run check ^format-check needs:js after:arch-tools-survey,readable-source
 - [ ] Duplicate code and duplicate literal detection in npm run check, with a threshold ^dup-check needs:js after:arch-tools-survey
 - [ ] Module-boundary rules in npm run check: who may import the kit, write model state, or reach the kernel ^layer-check needs:js after:arch-tools-survey,split-app
@@ -72,7 +72,7 @@ Tools in `npm run check` and CI that would have flagged the cleanup findings
 - [x] webR needs CSP `'unsafe-eval'`: approve it for this page, move it to the opaque R frame only, or ship without R ^webr-csp needs:decide who:curt done:2026-12-16
   Option (b) needs SDK v0.4.0's sandbox to allow a per-frame policy.
   Owner 2026-12-16 (asked in session): ship without R; no unsafe-eval
-- [ ] Review the shared workflows' `v3` tag before moving from `v2` ^workflows-v3 needs:js
+- [/] Review the shared workflows' `v3` tag before moving from `v2` ^workflows-v3 needs:js who:claude
   Owner 2026-12-16 (asked in session): go to v6: review the v2 to v6 changes, report anything risky, and move only if CI passes
 
 ## Diagnostics
