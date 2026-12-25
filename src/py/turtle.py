@@ -54,7 +54,7 @@ class _Screen:
             raise ValueError("Expected a color name or three RGB components.")
         if any(not 0 <= v <= self._mode for v in values):
             raise ValueError("Color components are outside colormode range.")
-        return "#%02x%02x%02x" % tuple(round(v / self._mode * 255) for v in values)
+        return "#" + "".join(f"{round(v / self._mode * 255):02x}" for v in values)
 
     def bgcolor(self, *args):
         if not args:
@@ -368,6 +368,10 @@ def _bind(name):
     return lambda *args, **kwargs: getattr(_get_default(), name)(*args, **kwargs)
 
 
+def _screen_function(name):
+    return lambda *args, **kwargs: getattr(Screen(), name)(*args, **kwargs)
+
+
 for _name in dir(Turtle):
     if not _name.startswith("_"):
         globals()[_name] = _bind(_name)
@@ -387,9 +391,7 @@ for _name in (
     "ontimer",
     "listen",
 ):
-    globals()[_name] = (
-        lambda name: lambda *args, **kwargs: getattr(Screen(), name)(*args, **kwargs)
-    )(_name)
+    globals()[_name] = _screen_function(_name)
 
 
 def done():

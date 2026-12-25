@@ -3,7 +3,6 @@
 import html
 import json
 import re
-import types
 from datetime import date as _date
 
 MIME = "application/vnd.notebook-online.widget+json"

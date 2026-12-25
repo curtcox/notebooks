@@ -45,7 +45,7 @@ behaviour; the full test suite passes before and after.
 
 - [x] Reformat src/ and scripts/ into readable multi-line style, with no behaviour change ^readable-source needs:js who:claude done:2026-12-24
   Prettier 3.10.3 and Ruff 0.17.8 (src/py), tests included. Syntax trees of all 44 JS and 9 Python files match the previous commit; unit, Python and Chromium tests pass; gallery previews differ only by timestamps and ids, so they were kept
-- [ ] Cell-kind table: label, namespace, executable, enabled/disabled reason, Ace mode, percent and ipynb mapping; replace the kind lists and kind==='r' checks ^kind-registry needs:js after:readable-source
+- [/] Cell-kind table: label, namespace, executable, enabled/disabled reason, Ace mode, percent and ipynb mapping; replace the kind lists and kind==='r' checks ^kind-registry needs:js after:readable-source who:claude
 - [ ] Format table: id, label, extension, accept, sniff, import, export; derive sniff.js dispatch, the download dialog and the file input accept list ^format-registry needs:js after:readable-source
 - [ ] Policy module for the Pyodide pin and URL, size limits, 750 ms debounce and 5 s automatic limit; pass values to the worker and check package.json agrees ^policy-constants needs:js after:readable-source
 - [ ] Cell status enum and model methods for every state change; settings always pass normalize() ^model-state needs:js after:kind-registry
@@ -63,14 +63,16 @@ Tools in `npm run check` and CI that would have flagged the cleanup findings
   Prettier, jscpd, ESLint core rules and Ruff, each tried on this code; pins and reasons in todo/architecture.md. dependency-cruiser and Biome not needed
 - [x] Run npm run check in CI before deploy (test.yml and deploy.yml run tests only) ^check-in-ci needs:js who:claude done:2026-12-24
   Already so: the shared test.yml@v2 unit job runs npm run check, and deploy.yml's deploy needs that job. Seen in the log of run 51427535473. Finding 11 in todo/architecture.md corrected
-- [/] Formatter check in npm run check ^format-check needs:js after:arch-tools-survey,readable-source who:claude
+- [x] Formatter check in npm run check ^format-check needs:js after:arch-tools-survey,readable-source who:claude done:2026-12-24
+  npm run check starts with prettier --check over src, scripts, tests and the root modules; CI runs it before deploy
 - [ ] Duplicate code and duplicate literal detection in npm run check, with a threshold ^dup-check needs:js after:arch-tools-survey
 - [ ] Module-boundary rules in npm run check: who may import the kit, write model state, or reach the kernel ^layer-check needs:js after:arch-tools-survey,split-app
 - [ ] Lint rules for bypass patterns: literal kind comparisons, policy literals and model-state writes outside their owners ^bypass-lint needs:js after:arch-tools-survey,kind-registry,policy-constants,model-state
-- [ ] Python lint for src/py/ in npm run test:python or npm run check ^python-lint needs:python after:arch-tools-survey
+- [x] Python lint for src/py/ in npm run test:python or npm run check ^python-lint needs:python after:arch-tools-survey who:claude done:2026-12-24
+  npm run test:python runs ruff check and ruff format --check first (Ruff 0.17.8 in tests/requirements.txt), in CI too. The 19 findings are fixed; one blind except is kept with its reason, since cells may raise anything
 - [ ] Document the architecture checks in AGENTS.md Checks, and confirm they gate deploy ^arch-checks-release needs:docs after:check-in-ci,format-check,dup-check,layer-check,bypass-lint,python-lint
 - [ ] Update test tools with security alerts: marimo to 0.23.15 or later in tests/requirements.txt, and ws through npm audit fix ^dev-dep-alerts needs:python
-- [ ] Make gallery renders repeatable: fixed matplotlib date and SVG id salt, and no object address in the marimo preview ^gallery-repeatable needs:js
+- [/] Make gallery renders repeatable: fixed matplotlib date and SVG id salt, and no object address in the marimo preview ^gallery-repeatable needs:js who:claude
 
 ## Owner decisions
 

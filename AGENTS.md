@@ -18,6 +18,8 @@ Build-free static browser notebook app. The owner requests direct commits and pu
 ## Checks
 
 Run npm test, npm run test:python, npm run test:browser (BROWSER=firefox/webkit as needed).
+Python tools come from tests/requirements.txt: install it in .venv and put .venv/bin first on PATH.
+npm run format and ruff format fix layout; npm run check and npm run test:python refuse unformatted files.
 TEST_PACKAGES=1 npm test exercises the pinned Python runtime. npm run test:formats checks real format tools.
 After shipped changes: npm run docs, npm run gallery when examples change, npm run offline, npm run check.
 Never claim deployment without checking the workflow and live page.

@@ -59,13 +59,11 @@ try {
       },
     ],
   };
-  await page
-    .locator('#file-open')
-    .setInputFiles({
-      name: 'example.ipynb',
-      mimeType: 'application/json',
-      buffer: Buffer.from(JSON.stringify(notebook)),
-    });
+  await page.locator('#file-open').setInputFiles({
+    name: 'example.ipynb',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(notebook)),
+  });
   await expect(page.locator('.imported')).toBeVisible();
   assert.equal(await page.locator('#autorun').isChecked(), false);
   assert.equal(await page.evaluate(() => NotebookOnline.model.settings.mode), 'linear');

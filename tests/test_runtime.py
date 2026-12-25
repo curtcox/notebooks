@@ -2,11 +2,12 @@ import asyncio
 import os
 import sys
 import unittest
+from importlib.util import find_spec
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src", "py"))
 import analyze
-import nbruntime as runtime
 import marimo as mo
+import nbruntime as runtime
 from ipython_compat import transform
 
 
@@ -259,11 +260,9 @@ answer = _Example[int]()._method(_value=2)
 
 class SQLTests(unittest.TestCase):
     def test_real_duckdb(self):
-        try:
-            import duckdb
-            import pandas as pd
-        except ImportError:
+        if not (find_spec("duckdb") and find_spec("pandas")):
             self.skipTest("Install tests/requirements.txt for SQL coverage.")
+        import pandas as pd
         import sqlcell
 
         ns = {"df": pd.DataFrame({"x": [1, 2, 3]})}

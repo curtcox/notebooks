@@ -5,16 +5,15 @@ import base64
 import builtins
 import inspect
 import io
-import json
 import linecache
 import os
 import re
 import sys
-import traceback
-import types
 import tomllib
+import traceback
+
 from analyze import Locals
-from ipython_compat import transform, install
+from ipython_compat import install, transform
 
 emit = lambda item: None
 namespace = {"__name__": "__main__", "__file__": "notebook.py"}
@@ -107,7 +106,7 @@ def display(*objects, display_id=None, update=False, **kwargs):
 
 
 def dependency_spec(source):
-    match = re.search(r"^# /// script\s*\n(.*?)^# ///\s*$", source, re.M | re.S)
+    match = re.search(r"^# /// script\s*\n(.*?)^# ///\s*$", source, re.MULTILINE | re.DOTALL)
     if not match:
         if "# /// script" in source:
             raise ValueError("Unclosed PEP 723 script metadata.")
@@ -163,7 +162,9 @@ async def run(source, cell_id, reactive=False, delete=None, kind="python", outpu
         import marimo
 
         marimo._begin(cell_id, emit)
-        import turtle, turtle_svg
+        import turtle
+
+        import turtle_svg
 
         turtle._reset(
             lambda item: (
@@ -227,7 +228,8 @@ async def run(source, cell_id, reactive=False, delete=None, kind="python", outpu
                 await value
         figures()
         turtle._finish()
-    except BaseException as caught:
+    # Cell code may raise anything, SystemExit and KeyboardInterrupt included; report it as output.
+    except BaseException as caught:  # noqa: BLE001
         from marimo import Stop
 
         if isinstance(caught, Stop):

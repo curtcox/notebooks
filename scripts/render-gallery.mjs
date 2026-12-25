@@ -39,6 +39,18 @@ if (process.argv.includes('--check')) {
   console.log('Gallery fingerprints verified.');
   process.exit();
 }
+const WIDGET = 'application/vnd.notebook-online.widget+json';
+/** The text a preview shows for one output, when the example draws no figure. */
+function previewLines(output) {
+  if (output.output_type === 'stream') return output.text.split('\n');
+  const data = output.data ?? {};
+  if (data[WIDGET]) {
+    const {label, value} = data[WIDGET];
+    return [`${label || 'Widget'}: ${JSON.stringify(value)}`];
+  }
+  if (data['text/markdown']) return data['text/markdown'].replace(/^#+\s+/gm, '').split('\n');
+  return data['text/plain']?.split('\n') ?? [];
+}
 const {loadPyodide} = await import('pyodide');
 const py = await loadPyodide({packageCacheDir: '.pyodide-cache'});
 py.FS.mkdirTree('/opt/notebookonline/marimo');
@@ -47,6 +59,10 @@ py.runPython(
   "import sys,os,json\nsys.path.insert(0,'/opt/notebookonline')\nos.environ['MPLBACKEND']='agg'\nimport nbruntime,analyze,marimo",
 );
 await py.loadPackage(['ipython', 'duckdb', 'pandas', 'polars', 'pyarrow', 'numpy', 'matplotlib']);
+// Fixed dates and SVG ids, so an unchanged example renders to the same bytes every time.
+py.runPython(
+  "import matplotlib\nos.environ['SOURCE_DATE_EPOCH']='0'\nmatplotlib.rcParams['svg.hashsalt']='notebookonline'",
+);
 await fs.mkdir('gallery/previews', {recursive: true});
 for (const example of examples) {
   const {cells} = parse(example.src);
@@ -80,19 +96,7 @@ for (const example of examples) {
   }
   const outputs = JSON.parse(py.runPython('json.dumps(items,default=str)'));
   const figure = outputs.find(o => o.data?.['image/svg+xml']);
-  const lines = outputs
-    .flatMap(o =>
-      o.output_type === 'stream'
-        ? o.text.split('\n')
-        : o.data?.['application/vnd.notebook-online.widget+json']
-          ? [
-              `${o.data['application/vnd.notebook-online.widget+json'].label || 'Widget'}: ${JSON.stringify(o.data['application/vnd.notebook-online.widget+json'].value)}`,
-            ]
-          : o.data?.['text/plain']
-            ? o.data['text/plain'].split('\n')
-            : [],
-    )
-    .filter(Boolean);
+  const lines = outputs.flatMap(previewLines).filter(Boolean);
   if (!lines.length)
     lines.push(
       example.tags.includes('R')

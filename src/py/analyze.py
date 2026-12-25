@@ -2,10 +2,10 @@
 
 import ast
 import builtins
-import json
 import re
 import symtable
 import textwrap
+
 from ipython_compat import transform
 
 BUILTINS = set(dir(builtins)) | {"display", "get_ipython", "__name__", "__file__"}
@@ -14,7 +14,9 @@ BUILTINS = set(dir(builtins)) | {"display", "get_ipython", "__name__", "__file__
 def analyze(source, notebook_defs=()):
     try:
         transformed = transform(source)
-        analysis_source = re.sub(r"^(\s*)%(?:time|timeit)\s+(.+)$", r"\1\2", source, flags=re.M)
+        analysis_source = re.sub(
+            r"^(\s*)%(?:time|timeit)\s+(.+)$", r"\1\2", source, flags=re.MULTILINE
+        )
         if analysis_source != source:
             transformed = transform(analysis_source)
         tree = ast.parse(transformed)
@@ -439,11 +441,15 @@ def parse_marimo(source):
         elif isinstance(node, (ast.Import, ast.ImportFrom)):
             if not (isinstance(node, ast.Import) and any(a.name == "marimo" for a in node.names)):
                 cells.append({"kind": "python", "source": ast.unparse(node), "options": {}})
-        elif isinstance(node, ast.Assign) and any(
-            isinstance(t, ast.Name) and t.id in ("app", "__generated_with") for t in node.targets
+        elif (
+            isinstance(node, ast.Assign)
+            and any(
+                isinstance(t, ast.Name) and t.id in ("app", "__generated_with")
+                for t in node.targets
+            )
+            or isinstance(node, ast.If)
+            and "__name__" in ast.unparse(node.test)
         ):
-            continue
-        elif isinstance(node, ast.If) and "__name__" in ast.unparse(node.test):
             continue
         else:
             cells.append({"kind": "python", "source": ast.unparse(node), "options": {}})

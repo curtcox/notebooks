@@ -1,6 +1,5 @@
 """A bounded magic dispatcher; IPython is used for its input transformer and display classes."""
 
-import ast
 import builtins
 import shlex
 import time

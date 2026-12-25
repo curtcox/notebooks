@@ -1,13 +1,13 @@
 """Validate actual exported bytes with the upstream format tools, not an imitation schema."""
 
-import os
-import sys
 import json
 import subprocess
+import sys
 from pathlib import Path
-import nbformat
+
 import jsonschema
 import jupytext
+import nbformat
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src" / "py"))
 import analyze
