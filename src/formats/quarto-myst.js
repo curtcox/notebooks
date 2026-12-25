@@ -1,5 +1,12 @@
+import {CODE_KINDS} from '../model/cell-kinds.js';
 import {parse, serialize} from '../model/notebook-markdown.js';
 import {report} from './report.js';
+const CODE = CODE_KINDS.join('|');
+const MYST_CELL = new RegExp(
+  `^(\`{3,})\\{code-cell\\}\\s*(${CODE})\\s*\\n((?::[^\\n]*\\n)*)`,
+  'gm',
+);
+const QUARTO_CELL = new RegExp(`^(\`{3,})\\{(${CODE})\\}\\n((?:#\\|[^\\n]*\\n)*)`, 'gm');
 export function frontSettings(frontMatter) {
   return {
     mode:
@@ -16,7 +23,7 @@ export function importQuarto(source, {myst = false} = {}) {
     source = source
       .replace(/^\+\+\+\s*$/gm, '<!-- cell -->')
       .replace(
-        /^(`{3,})\{code-cell\}\s*(python|r|sql)\s*\n((?::[^\n]*\n)*)/gm,
+        MYST_CELL,
         (_, fence, kind, options) =>
           `${fence}{${kind}}\n` + options.replace(/^:([\w-]+):\s*(.*)$/gm, '#| $1: $2'),
       );
@@ -48,7 +55,7 @@ export function exportQuarto(model, {myst = false} = {}) {
   if (myst) {
     source = source
       .replace(
-        /^(`{3,})\{(python|r|sql)\}\n((?:#\|[^\n]*\n)*)/gm,
+        QUARTO_CELL,
         (_, fence, kind, opts) =>
           `${fence}{code-cell} ${kind}\n` + opts.replace(/^#\|\s*([\w-]+):\s*(.*)$/gm, ':$1: $2'),
       )

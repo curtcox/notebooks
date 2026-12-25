@@ -1,4 +1,4 @@
-import {kit, config, type, urlState} from './fragment-config.mjs';
+import {kit, config, type} from './fragment-config.mjs';
 import {loadContent} from '../vendor/fragment-kit-v0.12.1/src/core/content.js';
 import {importNotebook, sniff} from './formats/sniff.js';
 export class NotebookStore extends kit.HashBinStore {

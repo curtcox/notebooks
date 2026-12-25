@@ -1,15 +1,16 @@
+import {canRun, disabledReason, isCode, languageOf} from '../model/cell-kinds.js';
 /** Build a language-local graph; disabled cells do not define names. */
 export function buildGraph(cells, analyses) {
   const nodes = new Map(),
     owners = new Map(),
     errors = new Map();
   cells.forEach((cell, i) => {
-    if (!['python', 'sql', 'r'].includes(cell.kind) || cell.options?.disabled) return;
+    if (!isCode(cell.kind) || cell.options?.disabled) return;
     const analysis = analyses[i] ?? {defs: [], refs: [], deletes: []};
     nodes.set(cell.id, {cell, analysis, parents: new Set(), children: new Set()});
     if (analysis.error) errors.set(cell.id, analysis.error);
     for (const name of analysis.defs) {
-      const key = `${cell.kind === 'r' ? 'r' : 'python'}:${name}`;
+      const key = `${languageOf(cell.kind)}:${name}`;
       if (!owners.has(key)) owners.set(key, []);
       owners.get(key).push(cell.id);
     }
@@ -18,7 +19,7 @@ export function buildGraph(cells, analyses) {
     if (ids.length > 1)
       for (const id of ids) errors.set(id, `Multiple definitions: ${name.split(':')[1]}`);
   for (const [id, node] of nodes) {
-    const prefix = node.cell.kind === 'r' ? 'r' : 'python';
+    const prefix = languageOf(node.cell.kind);
     for (const ref of node.analysis.refs)
       for (const owner of owners.get(`${prefix}:${ref}`) ?? []) {
         if (owner === id) continue;
@@ -31,7 +32,7 @@ export function buildGraph(cells, analyses) {
     if (node.analysis.dynamic) {
       for (const [otherId, other] of nodes) {
         if (otherId === id) break;
-        if ((other.cell.kind === 'r') === (node.cell.kind === 'r')) {
+        if (languageOf(other.cell.kind) === languageOf(node.cell.kind)) {
           node.parents.add(otherId);
           other.children.add(id);
         }
@@ -79,7 +80,7 @@ export class Scheduler {
   async analyze() {
     const revision = this.model.revision,
       cells = [...this.model.cells];
-    const analyses = cells.some(c => ['python', 'sql'].includes(c.kind))
+    const analyses = cells.some(c => canRun(c.kind))
       ? await this.kernel.analyze(cells)
       : cells.map(() => ({defs: [], refs: [], deletes: []}));
     if (revision !== this.model.revision) throw Error('Notebook changed during analysis.');
@@ -118,7 +119,7 @@ export class Scheduler {
     await this.analyze();
     const ids = id
       ? [...new Set([id, ...this.editedAffected])]
-      : this.model.cells.filter(c => ['python', 'sql', 'r'].includes(c.kind)).map(c => c.id);
+      : this.model.cells.filter(c => isCode(c.kind)).map(c => c.id);
     this.editedAffected.clear();
     this.mark(ids);
     if (auto && this.model.settings.mode === 'reactive' && this.model.settings.autorun)
@@ -167,11 +168,7 @@ export class Scheduler {
       if (!ids || !this.previousDefs.size) await this.kernel.resetInput(this.model.settings.stdin);
       // Deletions remove their old definitions even when no surviving cell references them.
       for (const [oldId, names] of this.previousDefs)
-        if (
-          !this.model.cells.some(
-            c => c.id === oldId && ['python', 'sql'].includes(c.kind) && !c.options.disabled,
-          )
-        ) {
+        if (!this.model.cells.some(c => c.id === oldId && canRun(c.kind) && !c.options.disabled)) {
           await this.kernel.deleteNames(names);
           this.previousDefs.delete(oldId);
         }
@@ -184,15 +181,10 @@ export class Scheduler {
       this.elapsed = 0;
       for (const cell of list) {
         if (version !== this.version) return;
-        if (
-          !wanted.has(cell.id) ||
-          !['python', 'sql', 'r'].includes(cell.kind) ||
-          cell.options.disabled
-        )
-          continue;
-        if (cell.kind === 'r') {
+        if (!wanted.has(cell.id) || !isCode(cell.kind) || cell.options.disabled) continue;
+        if (disabledReason(cell.kind)) {
           cell.status = 'disabled';
-          cell.error = 'R requires approval in this build.';
+          cell.error = disabledReason(cell.kind);
           failed.add(cell.id);
           this.onChange(cell.id);
           continue;
@@ -291,7 +283,7 @@ export class Scheduler {
     this.current = null;
     this.previousDefs.clear();
     for (const cell of this.model.cells)
-      if (['python', 'sql', 'r'].includes(cell.kind)) {
+      if (isCode(cell.kind)) {
         cell.status = this.model.settings.mode === 'reactive' ? 'stale' : 'previous kernel';
         this.onChange(cell.id);
       }

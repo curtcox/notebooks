@@ -1,5 +1,6 @@
 /** Notebook Markdown is deliberately total: incomplete fences remain Markdown. */
-export const KINDS = ['python', 'markdown', 'sql', 'r', 'raw'];
+import {FENCED_KINDS, isRendered} from './cell-kinds.js';
+const FENCE = new RegExp(`^( {0,3})(\`{3,}|~{3,})\\{(${FENCED_KINDS.join('|')})\\}\\s*$`);
 let sequence = 0;
 export const newId = () =>
   globalThis.crypto?.randomUUID?.().replaceAll('-', '').slice(0, 12) ?? `cell${++sequence}`;
@@ -41,7 +42,7 @@ export function parse(source, previous = []) {
     if (text || force) cells.push(cell('markdown', text));
   };
   for (let i = start; i < lines.length; i++) {
-    const open = /^( {0,3})(`{3,}|~{3,})\{(python|r|sql|raw)\}\s*$/.exec(lines[i]);
+    const open = FENCE.exec(lines[i]);
     if (open) {
       let end = i + 1;
       while (
@@ -121,9 +122,9 @@ export function serialize({frontMatter = '', cells}) {
   const parts = frontMatter ? [frontMatter] : [];
   for (let i = 0; i < cells.length; i++) {
     const item = cells[i];
-    if (item.kind === 'markdown') {
+    if (isRendered(item.kind)) {
       const group = [item.source];
-      while (cells[i + 1]?.kind === 'markdown') group.push(cells[++i].source);
+      while (cells[i + 1] && isRendered(cells[i + 1].kind)) group.push(cells[++i].source);
       let text = group.join('\n\n<!-- cell -->\n\n');
       if (!group.at(-1).trim()) text += '\n<!-- cell -->';
       parts.push(text);

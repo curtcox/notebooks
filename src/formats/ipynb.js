@@ -1,3 +1,11 @@
+import {
+  CELL_KINDS,
+  isCode,
+  isRendered,
+  kindForKernelspec,
+  nativeKind,
+  splitMagic,
+} from '../model/cell-kinds.js';
 import {cell, newId} from '../model/notebook-markdown.js';
 import {report} from './report.js';
 const text = value =>
@@ -16,24 +24,20 @@ export function importIpynb(input) {
       autorun: false,
       stdin: metadata.notebook_online?.stdin ?? '',
     };
-  const rOnly =
-    metadata.kernelspec?.language?.toLowerCase() === 'r' || metadata.kernelspec?.name === 'ir';
+  const kernelKind = kindForKernelspec(metadata.kernelspec);
   const dropOutputs = new TextEncoder().encode(JSON.stringify(value)).length > 5 * 1024 * 1024;
   const cells = value.cells.map((source, index) => {
     if (!['code', 'markdown', 'raw'].includes(source.cell_type))
       throw Error(`Unknown cell type at cell ${index + 1}.`);
     let magicOutput;
-    let kind = source.cell_type === 'code' ? (rOnly ? 'r' : 'python') : source.cell_type,
+    let kind = source.cell_type === 'code' ? kernelKind : source.cell_type,
       src = text(source.source);
-    if (kind === 'python' && /^%%(?:sql|R)(?:\s|$)/.test(src)) {
-      kind = src.startsWith('%%R') ? 'r' : 'sql';
-      const args = src
-        .split('\n')[0]
-        .replace(/^%%(?:sql|R)\s*/, '')
-        .trim();
-      if (kind === 'sql' && /^[A-Za-z_]\w*$/.test(args)) magicOutput = args;
+    const magic = kind === 'python' ? splitMagic(src) : null;
+    if (magic) {
+      const {args} = magic;
+      ({kind, source: src} = magic);
+      if (CELL_KINDS[kind].magicOutput && /^[A-Za-z_]\w*$/.test(args)) magicOutput = args;
       else if (args) r.dropped.push(`Cell ${index + 1}: unsupported magic options ${args}.`);
-      src = src.split('\n').slice(1).join('\n');
       r.converted.push(`Cell ${index + 1}: magic converted to ${kind}.`);
     }
     const id = /^[a-zA-Z0-9_-]{1,64}$/.test(source.id ?? '') ? source.id : newId();
@@ -63,7 +67,7 @@ export function importIpynb(input) {
             text: output.text !== undefined ? text(output.text) : undefined,
           }))
         : [];
-    if (kind === 'markdown' && source.attachments) {
+    if (isRendered(kind) && source.attachments) {
       for (const [name, bundle] of Object.entries(source.attachments)) {
         const entry = Object.entries(bundle).find(([mime]) =>
           ['image/png', 'image/jpeg', 'image/gif', 'image/webp'].includes(mime),
@@ -87,14 +91,12 @@ export function importIpynb(input) {
 }
 export function exportIpynb(model, {outputs = true} = {}) {
   const r = report('Jupyter .ipynb'),
-    code = model.cells.filter(c => !['markdown', 'raw'].includes(c.kind)),
-    rOnly = code.length > 0 && code.every(c => c.kind === 'r');
+    kernelKind = nativeKind(model.cells),
+    {kernelspec} = CELL_KINDS[kernelKind];
   const metadata = {
     ...clone(model.metadata),
-    kernelspec: rOnly
-      ? {name: 'ir', display_name: 'R', language: 'R'}
-      : {name: 'python3', display_name: 'Python 3 (Pyodide)', language: 'python'},
-    language_info: {...clone(model.metadata?.language_info), name: rOnly ? 'R' : 'python'},
+    kernelspec: {...kernelspec},
+    language_info: {...clone(model.metadata?.language_info), name: kernelspec.language},
     notebook_online: {
       ...clone(model.metadata?.notebook_online),
       mode: model.settings.mode,
@@ -108,7 +110,7 @@ export function exportIpynb(model, {outputs = true} = {}) {
       for (const [mime, data] of Object.entries(bundle))
         source = source.replaceAll(`data:${mime};base64,${text(data)}`, 'attachment:' + name);
     const base = {
-      cell_type: ['markdown', 'raw'].includes(c.kind) ? c.kind : 'code',
+      cell_type: isCode(c.kind) ? 'code' : c.kind,
       id: /^[a-zA-Z0-9_-]{1,64}$/.test(c.id) ? c.id : newId(),
       metadata: {
         ...clone(c.metadata),
@@ -116,12 +118,14 @@ export function exportIpynb(model, {outputs = true} = {}) {
       },
       source,
     };
-    if (c.kind === 'markdown' && c.attachments && Object.keys(c.attachments).length)
+    if (isRendered(c.kind) && c.attachments && Object.keys(c.attachments).length)
       base.attachments = clone(c.attachments);
     if (base.cell_type === 'code') {
-      if (c.kind === 'sql')
-        base.source = '%%sql' + (c.options.output ? ' ' + c.options.output : '') + '\n' + source;
-      else if (c.kind === 'r' && !rOnly) base.source = '%%R\n' + source;
+      const {magic, magicOutput} = CELL_KINDS[c.kind];
+      if (magic && c.kind !== kernelKind) {
+        const output = magicOutput && c.options.output ? ' ' + c.options.output : '';
+        base.source = `%%${magic}${output}\n${source}`;
+      }
       base.execution_count = c.executionCount ?? null;
       base.outputs = outputs
         ? (c.outputs ?? [])

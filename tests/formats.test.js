@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Notebook} from '../src/model/notebook.js';
-import {importNotebook, sniff, exportNotebook} from '../src/formats/sniff.js';
+import {importNotebook, sniff} from '../src/formats/sniff.js';
 import {importIpynb, exportIpynb} from '../src/formats/ipynb.js';
 import {importPercent, exportPercent} from '../src/formats/percent.js';
 import {importQuarto, exportQuarto} from '../src/formats/quarto-myst.js';

@@ -4,6 +4,7 @@ import {
   createAiSettings,
 } from '../vendor/fragment-kit-v0.12.1/src/ai/index.js';
 import {kit, config, type, urlState} from './fragment-config.mjs';
+import {canRun} from './model/cell-kinds.js';
 import {parse} from './model/notebook-markdown.js';
 import {PythonClient} from './kernels/python-client.js';
 import {buildGraph} from './kernels/scheduler.js';
@@ -64,7 +65,7 @@ async function probeRun(doc, expected, signal) {
     await kernel.resetInput(doc.notebook.stdin);
     for (const id of graph.order) {
       const cell = graph.nodes.get(id).cell;
-      if (cell.kind === 'r') return false;
+      if (!canRun(cell.kind)) return false;
       const result = await kernel.run(cell, {reactive: doc.notebook.mode === 'reactive'});
       if (!result.ok) return false;
     }

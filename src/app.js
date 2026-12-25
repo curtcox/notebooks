@@ -1,5 +1,6 @@
 import {kit, config, type, urlState} from './fragment-config.mjs';
 import {Notebook} from './model/notebook.js';
+import {CELL_KINDS, KINDS, disabledReason, isRendered} from './model/cell-kinds.js';
 import {serialize} from './model/notebook-markdown.js';
 import {CellList} from './ui/cell-list.js';
 import {examples} from './examples.js';
@@ -80,7 +81,7 @@ function outline() {
   nav.replaceChildren();
   let title = 'Untitled notebook';
   for (const cell of model.cells) {
-    if (cell.kind === 'markdown')
+    if (isRendered(cell.kind))
       for (const match of cell.source.matchAll(/^(#{1,6})\s+(.+)$/gm)) {
         if (title === 'Untitled notebook') title = match[2];
         const a = document.createElement('a');
@@ -148,7 +149,7 @@ const scheduler = new Scheduler({
 });
 async function runSelected(id, options) {
   const cell = model.cells.find(c => c.id === id);
-  if (cell?.kind === 'markdown') {
+  if (cell && isRendered(cell.kind)) {
     cells.finishEdit(id);
     return;
   }
@@ -303,9 +304,9 @@ $('stdin').oninput = () => {
   changed(undefined, {run: false});
 };
 const newCellDialog = kit.createDialog('Add a cell', {id: 'add-cell-dialog'});
-for (const kind of ['python', 'markdown', 'sql', 'r', 'raw']) {
+for (const kind of KINDS) {
   const b = document.createElement('button');
-  b.textContent = kind === 'r' ? 'R (execution disabled)' : kind[0].toUpperCase() + kind.slice(1);
+  b.textContent = CELL_KINDS[kind].label + (disabledReason(kind) ? ' (execution disabled)' : '');
   b.onclick = () => {
     const next = model.insert(model.cells.length, kind);
     structure(next.id);
@@ -355,7 +356,8 @@ if (!config.hashbinClientId) {
   const note = document.createElement('p');
   note.id = 'hashbin-setup';
   note.textContent =
-    'Saving is disabled until Notebook Online is registered with HashBin. Load works without registration. R execution requires approval in this build.';
+    'Saving is disabled until Notebook Online is registered with HashBin. Load works without registration. ' +
+    KINDS.flatMap(kind => disabledReason(kind) ?? []).join(' ');
   shell.drawer.body.append(note);
 }
 const share = kit.createShareDialog({

@@ -1,12 +1,15 @@
+import {CELL_KINDS, MAGICS, PLAIN_KINDS, isCode, splitMagic} from '../model/cell-kinds.js';
 import {cell} from '../model/notebook-markdown.js';
 import {report} from './report.js';
+const CELL = new RegExp(`^# %%(?:\\s+\\[(${PLAIN_KINDS.join('|')})\\])?(?:\\s+(.*))?$`);
+const COMMENTED_MAGIC = new RegExp(`^# (%%(?:${MAGICS.join('|')}).*|%\\w+.*)$`, 'gm');
 export function importPercent(source) {
   const r = report('Jupytext percent .py'),
     cells = [];
   let current = null;
   const header = [];
   for (const line of source.replaceAll('\r\n', '\n').split('\n')) {
-    const match = /^# %%(?:\s+\[(markdown|raw)\])?(?:\s+(.*))?$/.exec(line);
+    const match = CELL.exec(line);
     if (match) {
       if (current) cells.push(current);
       const options = {};
@@ -28,17 +31,15 @@ export function importPercent(source) {
   for (const c of cells) {
     c.source = c.lines.join('\n').replace(/^\n+|\n+$/g, '');
     delete c.lines;
-    if (['markdown', 'raw'].includes(c.kind))
+    if (!isCode(c.kind))
       c.source = c.source
         .split('\n')
         .map(line => line.replace(/^# ?/, ''))
         .join('\n');
     else {
-      c.source = c.source.replace(/^# (%%(?:sql|R).*|%\w+.*)$/gm, '$1');
-      if (/^%%(?:sql|R)\b/.test(c.source)) {
-        c.kind = c.source.startsWith('%%R') ? 'r' : 'sql';
-        c.source = c.source.split('\n').slice(1).join('\n');
-      }
+      c.source = c.source.replace(COMMENTED_MAGIC, '$1');
+      const magic = splitMagic(c.source);
+      if (magic) Object.assign(c, {kind: magic.kind, source: magic.source});
     }
   }
   const mode =
@@ -70,18 +71,15 @@ export function exportPercent(model) {
             .filter(([k]) => !['id', 'name'].includes(k))
             .map(([k, v]) => `${k}=${JSON.stringify(v)}`)
             .join(' ');
-          const marker =
-            '# %%' +
-            (['markdown', 'raw'].includes(c.kind) ? ` [${c.kind}]` : '') +
-            (opts ? ' ' + opts : '');
+          const marker = '# %%' + (isCode(c.kind) ? '' : ` [${c.kind}]`) + (opts ? ' ' + opts : '');
+          const {magic} = CELL_KINDS[c.kind];
           let src = c.source;
-          if (['markdown', 'raw'].includes(c.kind))
+          if (!isCode(c.kind))
             src = src
               .split('\n')
               .map(line => '# ' + line)
               .join('\n');
-          else if (c.kind === 'sql' || c.kind === 'r')
-            src = '# %%' + (c.kind === 'r' ? 'R' : 'sql') + '\n' + src;
+          else if (magic) src = `# %%${magic}\n${src}`;
           return marker + '\n' + src;
         })
         .join('\n\n') +

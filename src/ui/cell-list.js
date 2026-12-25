@@ -1,4 +1,4 @@
-import {KINDS} from '../model/notebook-markdown.js';
+import {CELL_KINDS, KINDS, isRendered} from '../model/cell-kinds.js';
 import {renderMarkdown} from './markdown-view.js';
 import {htmlFrame, renderOutput} from './output-view.js';
 const el = (tag, text, cls) => {
@@ -45,7 +45,7 @@ export class CellList {
         kind = el('select');
       kind.setAttribute('aria-label', `Cell ${index + 1} kind`);
       KINDS.forEach(value => {
-        const opt = el('option', value === 'r' ? 'R' : value[0].toUpperCase() + value.slice(1));
+        const opt = el('option', CELL_KINDS[value].label);
         opt.value = value;
         kind.append(opt);
       });
@@ -162,7 +162,7 @@ export class CellList {
     if (!cell || !view || this.editors.has(id) || view.editor.hidden) return;
     const editor = ace.edit(view.editor);
     editor.setTheme('ace/theme/chrome');
-    editor.session.setMode(`ace/mode/${cell.kind === 'raw' ? 'markdown' : cell.kind}`);
+    editor.session.setMode(`ace/mode/${CELL_KINDS[cell.kind].aceMode}`);
     editor.setOptions({
       minLines: 3,
       maxLines: 35,
@@ -232,7 +232,7 @@ export class CellList {
   }
   finishEdit(id) {
     const cell = this.model.cells.find(c => c.id === id);
-    if (cell?.kind === 'markdown') {
+    if (cell && isRendered(cell.kind)) {
       this.releaseEditor(id);
       this.update(id);
     }
@@ -268,11 +268,11 @@ export class CellList {
       this.model.settings.mode === 'reactive' && cell.analysis
         ? `uses ${cell.analysis.refs.join(', ') || '—'} · defines ${cell.analysis.defs.join(', ') || '—'}`
         : '';
-    const markdown = cell.kind === 'markdown';
+    const rendered = isRendered(cell.kind);
     view.editor.hidden =
-      markdown || cell.options['hide-code'] === true || cell.options.echo === false;
-    view.preview.hidden = !markdown;
-    if (markdown) {
+      rendered || cell.options['hide-code'] === true || cell.options.echo === false;
+    view.preview.hidden = !rendered;
+    if (rendered) {
       if (/<\/?[a-z][^>]*>/i.test(cell.source)) {
         const html = globalThis.markdownit({html: true}).render(cell.source);
         view.preview.replaceChildren(htmlFrame(html));

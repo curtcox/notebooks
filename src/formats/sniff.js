@@ -1,4 +1,4 @@
-import {Notebook, normalize} from '../model/notebook.js';
+import {normalize} from '../model/notebook.js';
 import {serialize} from '../model/notebook-markdown.js';
 import {importIpynb, exportIpynb} from './ipynb.js';
 import {importPercent, exportPercent} from './percent.js';

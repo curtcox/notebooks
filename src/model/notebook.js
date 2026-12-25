@@ -1,4 +1,5 @@
-import {parse, serialize, cell, KINDS} from './notebook-markdown.js';
+import {KINDS} from './cell-kinds.js';
+import {parse, serialize, cell} from './notebook-markdown.js';
 export const MAX_BYTES = 5 * 1024 * 1024;
 export function normalize(value) {
   if (typeof value?.src !== 'string') throw Error('Notebook source must be text.');

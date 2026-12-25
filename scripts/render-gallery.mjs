@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
+import {canRun} from '../src/model/cell-kinds.js';
 import {parse} from '../src/model/notebook-markdown.js';
 import {buildGraph} from '../src/kernels/scheduler.js';
 import {examplesSource} from './examples.mjs';
@@ -79,11 +80,9 @@ for (const example of examples) {
   py.globals.set('_stdin', example.settings.stdin);
   py.runPython('nbruntime.reset_input(_stdin)');
   const order =
-    example.settings.mode === 'linear'
-      ? cells.filter(c => ['python', 'sql'].includes(c.kind))
-      : graph.order.map(id => graph.nodes.get(id).cell);
+    example.settings.mode === 'linear' ? cells : graph.order.map(id => graph.nodes.get(id).cell);
   for (const cell of order) {
-    if (cell.kind === 'r' || cell.options.disabled) continue;
+    if (!canRun(cell.kind) || cell.options.disabled) continue;
     py.globals.set('_cell_json', JSON.stringify(cell));
     const result = JSON.parse(
       await py.runPythonAsync(
