@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {verifyManifest} from '../vendor/fragment-kit-v0.12.1/tools/vendor-sync.mjs';
 import {parseSuite, validateReferences} from '../vendor/fragment-kit-v0.12.1/src/ai/index.js';
 import {configureAiType} from '../src/ai.mjs';
+import {config, savesToHashBin} from '../src/fragment-config.mjs';
 test('immutable kit manifest and SDK bootstrap hash match the editor CSP', async () => {
   await verifyManifest('vendor/fragment-kit-v0.12.1');
   const {SANDBOX_BOOTSTRAP} =
@@ -13,7 +14,12 @@ test('immutable kit manifest and SDK bootstrap hash match the editor CSP', async
   const html = await fs.readFile('index.html', 'utf8');
   assert.ok(html.includes(sri));
   assert.ok(!html.includes("'unsafe-eval'"));
-  assert.ok(html.includes('name="hashbin-client-id" content=""'));
+  assert.match(html, /name="hashbin-client-id" content="app_[0-9a-f-]{36}"/);
+});
+test('saving is offered only where HashBin accepts the registered return URL', () => {
+  assert.equal(savesToHashBin(config.canonicalOrigin), true);
+  assert.equal(savesToHashBin(config.recoveryOrigin), false);
+  assert.equal(savesToHashBin(config.recoveryOrigin + 'index.html#code=1'), false);
 });
 test('AI corpus references validate and all changes preserve notebook settings', async () => {
   const type = configureAiType(),

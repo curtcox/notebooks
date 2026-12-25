@@ -11,7 +11,7 @@ Build-free static browser notebook app. The owner requests direct commits and pu
 - Text uses textContent. User HTML uses empty-sandbox iframes with restrictive CSP; SVG uses inert images. Widgets are validated specs rendered by trusted code.
 - R execution is disabled by explicit owner decision (2026-11-09). Do not add unsafe-eval. Keep R sources and format round trips.
 - Imports never auto-run. AI acceptance never auto-runs. Incoming links never silently overwrite existing drafts. Sharing and HashBin save source/settings only.
-- HashBin client ID remains empty until registration. No credentials on this shared origin. Canonical return URL: https://notebook.hashbin.page/ (exact).
+- HashBin client ID (public, registered 2026-12-24): app_ea82ec01-60c7-4075-bfbd-751e20c1c631, only for the return URL https://notebook.hashbin.page/ (exact). The recovery site gets no client ID, so saving is off there. No credentials on this shared origin.
 - Prefix storage and caches notebookonline. Offline assets are atomically hash verified; never change vendor pins in place.
 - Original code is MIT by owner decision. Preserve vendor and lineage licenses.
 

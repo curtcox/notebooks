@@ -20,7 +20,7 @@ The HashBin return URL must match the canonical address exactly, including the t
 | Cell kinds | **Python** (Pyodide), **Markdown** (with KaTeX math), **SQL** (DuckDB), **R** (webR). Raw cells are kept for ipynb round-trips and are not executed. |
 | Formats | Import and export **Jupyter `.ipynb`** (nbformat 4), **marimo `.py`**, **Jupytext percent `.py`**, and **Quarto `.qmd` / MyST `.md`**. Round-trips are partial; every lossy step is reported to the user, never silent. |
 | Hosting | GitHub Pages via the shared Fragment Kit `pages.yml` workflow, gated by tests, exactly as PythonOnline. Canonical deployment through HashBin's `deploy-owned-apps.mjs`. |
-| HashBin | The owner registers a new "Notebook Online" app. The code ships with an empty `hashbin-client-id` meta tag until then; Save is disabled with an explanation while it is empty, Load works without it. |
+| HashBin | The owner registers a new "Notebook Online" app. Registered 2026-12-24 as `app_ea82ec01-60c7-4075-bfbd-751e20c1c631`. HashBin accepts only the canonical return URL, so Save is off, with an explanation, on the recovery site; Load works everywhere. |
 
 ## Defaults chosen in this plan (say so to change any)
 
@@ -384,8 +384,8 @@ in tests. Importers never execute code; imported notebooks open with Auto-run **
 
 - Kit `HashBinStore`/`HashBinPanel` with `type: notebook`; Save requires the registered client ID.
   Registration (owner action): app name “Notebook Online”, return URL exactly
-  `https://notebook.hashbin.page/`. Recovery origin saves use the same client if the registry
-  allows it, else the recovery site offers a lossless handoff to canonical (PythonOnline pattern).
+  `https://notebook.hashbin.page/`. HashBin refuses this client from the recovery origin
+  (checked 2026-12-24), so the recovery site will offer a lossless handoff to canonical once that is live.
 - Add `notebook` to `hashbin.org` `scripts/owned-apps.mjs` and the staging allowlist in
   `deploy-owned-apps.mjs` (a separate PR in that repo), then dispatch `deploy-owned-apps.yml -f app=notebook`.
 - Save formats: the envelope (default). *Save as .ipynb/.qmd to HashBin* is a later option; loads

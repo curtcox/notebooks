@@ -1,5 +1,5 @@
 /** Everywhere a notebook is kept or sent: the address, local drafts and library, HashBin and QR. */
-import {kit, config, type, urlState} from './fragment-config.mjs';
+import {SAVE_ELSEWHERE, kit, config, type, urlState} from './fragment-config.mjs';
 import {NotebookStore} from './hashbin.mjs';
 import {KINDS, disabledReason} from './model/cell-kinds.js';
 import {headings} from './model/headings.js';
@@ -68,14 +68,14 @@ export async function mountSharing({session, shell, status, failed}) {
   });
   hashbin.dialog.addEventListener('close', () => answerSaveWaiter(null));
   if (!canSave) {
-    hashbin.saveButton.title = 'Saving requires a registered client ID; open for setup details.';
+    hashbin.saveButton.title = 'Saving is not available at this address; see below.';
     const disabledKinds = KINDS.flatMap(kind => disabledReason(kind) ?? []);
     drawer.append(
       el('p', {
         id: 'hashbin-setup',
         textContent: [
-          'Saving is disabled until Notebook Online is registered with HashBin.',
-          'Load works without registration.',
+          SAVE_ELSEWHERE,
+          'Loading works here, and share links and downloads keep your work.',
           ...disabledKinds,
         ].join(' '),
       }),

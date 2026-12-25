@@ -252,6 +252,44 @@ try {
     ),
   );
   assert.equal(leaked, false);
+  // HashBin accepts only the canonical address: saving starts there, and is explained elsewhere.
+  for (const [address, saves] of [
+    ['https://notebook.hashbin.page/', true],
+    ['https://curtcox.github.io/notebooks/', false],
+  ]) {
+    const context = await browser.newContext({serviceWorkers: 'block'});
+    await context.route(/^https:\/\/hashbin\.org\//, route =>
+      route.fulfill({contentType: 'text/html', body: 'Review'}),
+    );
+    await context.route(
+      url => url.href.startsWith(address),
+      async route => {
+        const path = route.request().url().slice(address.length);
+        await route.fulfill({
+          response: await route.fetch({url: 'http://127.0.0.1:8000/' + path}),
+        });
+      },
+    );
+    const site = await context.newPage();
+    await site.goto(address + '?run=0');
+    await site.waitForSelector('body[data-ready="true"]');
+    await site.locator('.fk-more').click();
+    assert.equal(await site.locator('#hashbin-setup').count(), saves ? 0 : 1);
+    await site.locator('#fk-more-drawer').getByRole('button', {name: 'Save to HashBin'}).click();
+    const dialog = site.getByRole('dialog', {name: 'Save to HashBin'});
+    const review = dialog.getByRole('button', {name: 'Review on HashBin'});
+    if (saves) {
+      await expect(review).toBeEnabled();
+      const [popup] = await Promise.all([context.waitForEvent('page'), review.click()]);
+      await popup.waitForURL(/^https:\/\/hashbin\.org\/publish/);
+      assert.equal(new URL(popup.url()).searchParams.get('redirect_uri'), address);
+    } else {
+      await expect(dialog).toContainText('works only at https://notebook.hashbin.page/');
+      await expect(review).toBeDisabled();
+      assert.equal(await dialog.getByRole('button', {name: /report/i}).count(), 0);
+    }
+    await context.close();
+  }
   // Large notebooks keep Ace instances near the visible viewport.
   await source(Array.from({length: 200}, (_, i) => code('x' + i + '=' + i)).join('\n'));
   await page.waitForTimeout(300);

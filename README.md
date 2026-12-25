@@ -11,7 +11,7 @@ Computational notebooks in the browser, with Python, SQL and Markdown. Reactive 
 - Review AI proposals before accepting; acceptance never runs code. Provider calls are optional, with zero default budgets.
 - Install a hash-verified offline copy and optionally cache science/data packages.
 
-R source round-trips, but **R execution is disabled by owner decision**. HashBin loading works; saving requires app registration. Canonical hosting at https://notebook.hashbin.page/ and AI-host origin registration remain separate owner launch actions. See the [limits guide](docs/security.md) and [marimo compatibility table](docs/marimo.md) for the supported subset.
+R source round-trips, but **R execution is disabled by owner decision**. HashBin loading works. The app is registered with HashBin, but saving works only at the canonical address, which is not live yet. Canonical hosting at https://notebook.hashbin.page/ and AI-host origin registration remain separate owner launch actions. See the [limits guide](docs/security.md) and [marimo compatibility table](docs/marimo.md) for the supported subset.
 
 To develop:
 
