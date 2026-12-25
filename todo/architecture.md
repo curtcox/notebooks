@@ -2,6 +2,7 @@
 
 Review of 2026-12-20. Tasks live in [TASKS.md](../TASKS.md) under "Architecture cleanup" and
 "Architecture checks"; this file holds the findings and the intended design.
+The findings describe the code as reviewed; they were fixed by 2026-12-24.
 
 ## Findings
 

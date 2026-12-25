@@ -115,14 +115,14 @@ ace/                        ace.js, theme, ext-language_tools, mode-{python,r,sq
 vendor/fragment-kit-v0.8.1/ immutable kit pin (HashBin SDK v0.6.0 for Publish, v0.4.0 for the Python sandbox, QR encoder)
 vendor/markdown-it-<ver>/, vendor/katex-<ver>/ (+ fonts), vendor/svg-pan-zoom
 src/
-  app.js                    orchestration (shell, URL state, drafts, HashBin, QR, AI)
+  app.js                    composition only (session, router, sharing, Ask and ui/ do the work)
   app.css
   fragment-config.mjs       createConfig, DocumentType 'notebook', urlState, HashBinStore
   model/
     notebook.js             in-memory model: cells, ids, options, settings, revision guards
     notebook-markdown.js    parse/serialize canonical Notebook Markdown (src)
   formats/
-    sniff.js                content detection
+    formats.js              the format table: labels, detection, import, export
     ipynb.js                nbformat 4 import/export
     marimo.js               marimo .py import/export (parse step runs in the Python worker)
     percent.js              Jupytext percent import/export
@@ -368,7 +368,7 @@ in tests. Importers never execute code; imported notebooks open with Auto-run **
 - Performance: virtualized rendering beyond ~50 cells; Ace instances created on first
   intersection, released when far off-screen; outputs capped (1 MiB text / 20,000 lines per cell,
   images capped by size) with *Show full output* where retained.
-- `globalThis.NotebookOnline` inspection surface for tests (model, kernels, run, select).
+- `globalThis.NotebookOnline`: the test API in `src/test-api.js`; tests get copies of state, not the model.
 
 ## Sharing and URLs
 
