@@ -230,7 +230,7 @@ try {
   await settings.getByRole('button', {name: 'Close', exact: true}).click();
   await page.locator('#fk-more-drawer .fk-close').click();
   await fromMore('#ask-open');
-  await page.getByLabel('Change model').selectOption('openai:gpt-4.1-mini-2025-04-14');
+  await page.getByLabel('Change model').selectOption('openai:gpt-6-luna');
   await page.getByLabel('Describe a change').fill('uppercase');
   await page.getByLabel('Allow sending this document', {exact: true}).check();
   await page.locator('#ai-send').click();

@@ -394,7 +394,7 @@ in tests. Importers never execute code; imported notebooks open with Auto-run **
 ## AI assistance
 
 - `fragment-kit.config.json` `ai` block as PythonOnline: deployments (canonical → host
-  `https://ai.hashbin.page/v0.4.0/`; recovery, `127.0.0.1:8000`, `localhost` → direct), all routes,
+  `https://ai.hashbin.page/notebook-v0.12.1/`; recovery, `127.0.0.1:8000`, `localhost` → direct), all routes,
   zero default budget, pinned model list with prices.
 - `type.ai`: `describe` explains Notebook Markdown, cell kinds, the two modes and the marimo subset;
   `output: 'edits'`; `paths: ['/src']`; `settingsKeys: []` (AI cannot change mode/autorun unless a

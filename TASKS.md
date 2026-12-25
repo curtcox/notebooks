@@ -40,6 +40,7 @@ From the master plan's "Phases".
     Claimed with --force: ^hashbin-register is Curt's to tick, but Curt registered the app on 2026-12-24 and HashBin's /api/publish/app confirms app_ea82ec01-60c7-4075-bfbd-751e20c1c631 for https://notebook.hashbin.page/ only
     In index.html; saving is offered at the canonical address and explained on the recovery site, which HashBin refuses. Chromium and WebKit tests cover both
   - [ ] `hashbin.org` PR for the `notebook` slug and AI host origin, and its approval ^hashbin-pr needs:review who:curt after:hashbin-register
+    Open for Curt: https://github.com/curtcox/hashbin.org/pull/275. After merging, dispatch deploy-ai-host.yml, then deploy-owned-apps.yml -f app=notebook
   - [ ] Deploy canonical; live acceptance on both origins: links, CID, QR upload, 360 px, offline reload, Publish approved and cancelled ^live-acceptance needs:ops who:curt after:client-id,hashbin-pr
   - [ ] On the recovery site, replace the "not live yet" notice with a link that opens the current notebook at the canonical address ^save-handoff needs:js after:hashbin-pr
 

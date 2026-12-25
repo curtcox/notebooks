@@ -21,7 +21,7 @@
     "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/micropip-0.11.1-py3-none-any.whl": "e2d52886594fd4cd0d0847110a1c34ae0134d3a970eb4496d3b5eb31ee2d8af6"
   },
   "prefix": "notebookonline",
-  "version": "notebookonline-13f258379756c3a3",
+  "version": "notebookonline-a958300a396bcc91",
   "assets": [
     "ace/LICENSE",
     "ace/ace.js",
@@ -507,7 +507,7 @@
     "examples/sql.qmd": "590b9722067b3e9a555e2ba73a447c12b7d40b6eb30f7cde5fd1097a7be1b5ae",
     "examples/two-languages.qmd": "8d35479f9f64132f4dcbad64b655b0176284501390301ff26a2237f22e2bb01f",
     "examples/welcome.qmd": "e014038d665a235cd5f2379c240f8412e76314df15c785659ec2608550aeac4f",
-    "fragment-kit.config.json": "75199d3ead01c8018879ed859f5d7b5d06137467397e2bb152d3598242f0b45c",
+    "fragment-kit.config.json": "8b978d67d3fe9b938654e50fd0f329799f69ef118c8ea82b37dd7eb372033d4c",
     "gallery.html": "8538f063bdafacffe4628a32f2e25682028bb32f69487bfc3482c6782bff2d2e",
     "gallery/previews/autodiff.svg": "9d270602a04228c9580e833f91c2ebd2a0b5d5853ef19331eee40e8951ec20ab",
     "gallery/previews/form.svg": "d8e21f4538e11817b6306fe169f187285f4f3e204eb01d36664db36f1d732c05",
