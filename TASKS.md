@@ -63,7 +63,7 @@ Tools in `npm run check` and CI that would have flagged the cleanup findings
   Prettier, jscpd, ESLint core rules and Ruff, each tried on this code; pins and reasons in todo/architecture.md. dependency-cruiser and Biome not needed
 - [x] Run npm run check in CI before deploy (test.yml and deploy.yml run tests only) ^check-in-ci needs:js who:claude done:2026-12-24
   Already so: the shared test.yml@v2 unit job runs npm run check, and deploy.yml's deploy needs that job. Seen in the log of run 51427535473. Finding 11 in todo/architecture.md corrected
-- [ ] Formatter check in npm run check ^format-check needs:js after:arch-tools-survey,readable-source
+- [/] Formatter check in npm run check ^format-check needs:js after:arch-tools-survey,readable-source who:claude
 - [ ] Duplicate code and duplicate literal detection in npm run check, with a threshold ^dup-check needs:js after:arch-tools-survey
 - [ ] Module-boundary rules in npm run check: who may import the kit, write model state, or reach the kernel ^layer-check needs:js after:arch-tools-survey,split-app
 - [ ] Lint rules for bypass patterns: literal kind comparisons, policy literals and model-state writes outside their owners ^bypass-lint needs:js after:arch-tools-survey,kind-registry,policy-constants,model-state
