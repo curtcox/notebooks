@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildGraph, descendants, Scheduler} from '../src/kernels/scheduler.js';
+import {buildGraph, descendants} from '../src/kernels/graph.js';
+import {Scheduler} from '../src/kernels/scheduler.js';
 const c = (id, kind = 'python') => ({
     id,
     kind,

@@ -55,7 +55,7 @@ export default [
   {
     // Runs inside the sandbox as text, so it cannot import the kind table.
     files: ['src/kernels/python-worker.js'],
-    languageOptions: {globals: {...WORKER, hashbinSandbox: 'readonly'}},
+    languageOptions: {globals: {...WORKER, hashbinSandbox: 'readonly', POLICY: 'readonly'}},
     rules: {'no-restricted-syntax': 'off'},
   },
 ];

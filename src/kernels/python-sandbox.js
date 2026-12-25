@@ -1,4 +1,4 @@
-export const PYODIDE_URL = 'https://cdn.jsdelivr.net/pyodide/v314.0.7/full/';
+import {PYODIDE_URL, WORKER_POLICY} from '../policy.js';
 let source;
 export async function createPythonSandbox() {
   const {createSandbox} =
@@ -14,7 +14,7 @@ export async function createPythonSandbox() {
     });
   const base = new URL('../', import.meta.url).href;
   return createSandbox({
-    source: await source,
+    source: `const POLICY = ${JSON.stringify(WORKER_POLICY)};\n${await source}`,
     origin: 'opaque',
     base,
     proxy: [PYODIDE_URL, new URL('py/', base).href],

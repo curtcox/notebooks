@@ -7,7 +7,8 @@ import {kit, config, type, urlState} from './fragment-config.mjs';
 import {canRun} from './model/cell-kinds.js';
 import {parse} from './model/notebook-markdown.js';
 import {PythonClient} from './kernels/python-client.js';
-import {buildGraph} from './kernels/scheduler.js';
+import {buildGraph} from './kernels/graph.js';
+import {PROBE_LIMIT_MS} from './policy.js';
 export {handleAiCallback} from '../vendor/fragment-kit-v0.12.1/src/ai/index.js';
 export function configureAiType() {
   type.ai = {
@@ -36,7 +37,7 @@ async function withProbe(work, signal) {
   const cancel = () => kernel.dispose();
   if (signal?.aborted) throw signal.reason;
   signal?.addEventListener('abort', cancel, {once: true});
-  const timer = setTimeout(cancel, 30000);
+  const timer = setTimeout(cancel, PROBE_LIMIT_MS);
   try {
     return await work(kernel);
   } finally {

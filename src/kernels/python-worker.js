@@ -1,5 +1,6 @@
-/* Concatenated into the HashBin SDK's opaque sandbox worker, never run on the editor origin. */
-const RUNTIME = 'https://cdn.jsdelivr.net/pyodide/v314.0.7/full/';
+/* Concatenated into the HashBin SDK's opaque sandbox worker, never run on the editor origin.
+ * python-sandbox.js puts POLICY (src/policy.js, WORKER_POLICY) in front of this text. */
+const RUNTIME = POLICY.runtime;
 const send = self.postMessage.bind(self);
 let py,
   cellId = null,
@@ -20,11 +21,11 @@ function emit(raw) {
     if (truncated) return;
     outputBytes += new TextEncoder().encode(item.text).length;
     outputLines += (item.text.match(/\n/g) ?? []).length;
-    if (outputBytes > 1024 * 1024 || outputLines > 20000) {
+    if (outputBytes > POLICY.streamBytes || outputLines > POLICY.streamLines) {
       truncated = true;
-      item.text = '\n… output truncated at 1 MiB / 20,000 lines.\n';
+      item.text = `\n… output truncated at ${POLICY.streamBytes / 1048576} MiB / ${POLICY.streamLines.toLocaleString('en')} lines.\n`;
     }
-  } else if (raw.length > 12 * 1024 * 1024) {
+  } else if (raw.length > POLICY.richChars) {
     send({
       type: 'output',
       id: cellId,

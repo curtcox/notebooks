@@ -49,8 +49,9 @@ behaviour; the full test suite passes before and after.
   src/model/cell-kinds.js states label, language, Ace mode, magic, kernelspec and disabled reason; every consumer reads it. ESLint (new, in npm run check) refuses literal kind comparisons. Visible changes: the menu says SQL, not Sql, and all R messages use one wording
 - [x] Format table: id, label, extension, accept, sniff, import, export; derive sniff.js dispatch, the download dialog and the file input accept list ^format-registry needs:js after:readable-source who:claude done:2026-12-24
   src/formats/formats.js states label, extension, sniffer, importer and exporter; the download menu and the file picker's accept list read it. sniff.js is gone
-- [/] Policy module for the Pyodide pin and URL, size limits, 750 ms debounce and 5 s automatic limit; pass values to the worker and check package.json agrees ^policy-constants needs:js after:readable-source who:claude
-- [ ] Cell status enum and model methods for every state change; settings always pass normalize() ^model-state needs:js after:kind-registry
+- [x] Policy module for the Pyodide pin and URL, size limits, 750 ms debounce and 5 s automatic limit; pass values to the worker and check package.json agrees ^policy-constants needs:js after:readable-source who:claude done:2026-12-24
+  src/policy.js states the Pyodide pin and every size and time limit; python-sandbox.js passes the worker its share. npm run check compares the pin with package.json, the pinned file URLs, the page and the docs. The graph builder moved to src/kernels/graph.js, so scheduler edits no longer make the gallery stale
+- [/] Cell status enum and model methods for every state change; settings always pass normalize() ^model-state needs:js after:kind-registry who:claude
 - [ ] One owner for 'imports never auto-run' in place of the checks in sniff.js, load(), importers and openLocation ^import-autorun needs:js after:format-registry,model-state
 - [ ] Unify the staleness counters (loadRevision, Scheduler.version, Kernel.generation, Notebook.revision) into a documented scheme ^staleness-tokens needs:js after:model-state
 - [ ] Split src/app.js: kernel-event reducer into the model layer; URL router, dialogs, offline UI and AI wiring into modules ^split-app needs:js after:model-state,policy-constants
@@ -74,7 +75,8 @@ Tools in `npm run check` and CI that would have flagged the cleanup findings
   npm run test:python runs ruff check and ruff format --check first (Ruff 0.17.8 in tests/requirements.txt), in CI too. The 19 findings are fixed; one blind except is kept with its reason, since cells may raise anything
 - [ ] Document the architecture checks in AGENTS.md Checks, and confirm they gate deploy ^arch-checks-release needs:docs after:check-in-ci,format-check,dup-check,layer-check,bypass-lint,python-lint
 - [ ] Update test tools with security alerts: marimo to 0.23.15 or later in tests/requirements.txt, and ws through npm audit fix ^dev-dep-alerts needs:python
-- [/] Make gallery renders repeatable: fixed matplotlib date and SVG id salt, and no object address in the marimo preview ^gallery-repeatable needs:js who:claude
+- [x] Make gallery renders repeatable: fixed matplotlib date and SVG id salt, and no object address in the marimo preview ^gallery-repeatable needs:js who:claude done:2026-12-24
+  Two renders in a row were byte-identical; the marimo preview now shows its text
 
 ## Owner decisions
 

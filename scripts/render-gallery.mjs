@@ -2,7 +2,7 @@ import fs from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {canRun} from '../src/model/cell-kinds.js';
 import {parse} from '../src/model/notebook-markdown.js';
-import {buildGraph} from '../src/kernels/scheduler.js';
+import {buildGraph} from '../src/kernels/graph.js';
 import {examplesSource} from './examples.mjs';
 import {examples} from '../src/examples.js';
 const hash = text => createHash('sha256').update(text).digest('hex'),
@@ -25,7 +25,7 @@ const helpers = await Promise.all(files.map(f => fs.readFile('src/py/' + f, 'utf
 const runtime = hash(
   helpers.join('\n') +
     (await fs.readFile('scripts/render-gallery.mjs', 'utf8')) +
-    (await fs.readFile('src/kernels/scheduler.js', 'utf8')),
+    (await fs.readFile('src/kernels/graph.js', 'utf8')),
 );
 const expected = Object.fromEntries(
   examples.map(e => [e.id, hash(e.src + JSON.stringify(e.settings) + runtime)]),

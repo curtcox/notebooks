@@ -1,6 +1,6 @@
 import {KINDS} from './cell-kinds.js';
 import {parse, serialize, cell} from './notebook-markdown.js';
-export const MAX_BYTES = 5 * 1024 * 1024;
+import {MAX_DOCUMENT_BYTES, mebibytes} from '../policy.js';
 export function normalize(value) {
   if (typeof value?.src !== 'string') throw Error('Notebook source must be text.');
   const settings = value.notebook ?? {},
@@ -14,8 +14,8 @@ export function normalize(value) {
     src: value.src,
     notebook: {mode, autorun: settings.autorun ?? mode === 'reactive', stdin: settings.stdin ?? ''},
   };
-  if (new TextEncoder().encode(JSON.stringify(doc)).length > MAX_BYTES)
-    throw Error('Notebook exceeds the 5 MiB limit.');
+  if (new TextEncoder().encode(JSON.stringify(doc)).length > MAX_DOCUMENT_BYTES)
+    throw Error(`Notebook exceeds the ${mebibytes(MAX_DOCUMENT_BYTES)} limit.`);
   return doc;
 }
 export class Notebook {

@@ -1,5 +1,6 @@
 import {kit, config, type, urlState} from './fragment-config.mjs';
 import {Notebook} from './model/notebook.js';
+import {EDIT_DEBOUNCE_MS, FETCH_LIMIT_MS, MAX_IMPORT_BYTES, mebibytes} from './policy.js';
 import {CELL_KINDS, KINDS, disabledReason, isRendered} from './model/cell-kinds.js';
 import {serialize} from './model/notebook-markdown.js';
 import {CellList} from './ui/cell-list.js';
@@ -465,7 +466,7 @@ function toggleSource() {
           model.editSource(sourceEditor.getValue());
           cells.render();
           changed();
-        }, 750);
+        }, EDIT_DEBOUNCE_MS);
       });
     }
     syncSource();
@@ -493,8 +494,10 @@ async function importText(text) {
 async function openFile(file) {
   if (!file) return;
   try {
-    if (file.size > 50 * 1024 * 1024)
-      throw Error('File exceeds the 50 MiB import limit. Export a smaller notebook first.');
+    if (file.size > MAX_IMPORT_BYTES)
+      throw Error(
+        `File exceeds the ${mebibytes(MAX_IMPORT_BYTES)} import limit. Export a smaller notebook first.`,
+      );
     await importText(await file.text());
   } catch (error) {
     status(error.message);
@@ -537,10 +540,10 @@ urlFetch.onclick = async () => {
       response = await fetch(url, {
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
-        signal: AbortSignal.timeout(30000),
+        signal: AbortSignal.timeout(FETCH_LIMIT_MS),
       });
     if (!response.ok) throw Error(`Download failed (${response.status}).`);
-    const text = kit.text(await kit.readResponse(response, 50 * 1024 * 1024));
+    const text = kit.text(await kit.readResponse(response, MAX_IMPORT_BYTES));
     if (revision !== loadRevision)
       throw Error('Notebook changed during download. Fetch again to open it.');
     await importText(text);

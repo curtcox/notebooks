@@ -7,6 +7,7 @@ import {
   splitMagic,
 } from '../model/cell-kinds.js';
 import {cell, newId} from '../model/notebook-markdown.js';
+import {MAX_DOCUMENT_BYTES, mebibytes} from '../policy.js';
 import {report} from './report.js';
 const text = value =>
   Array.isArray(value) ? value.join('') : typeof value === 'string' ? value : '';
@@ -25,7 +26,7 @@ export function importIpynb(input) {
       stdin: metadata.notebook_online?.stdin ?? '',
     };
   const kernelKind = kindForKernelspec(metadata.kernelspec);
-  const dropOutputs = new TextEncoder().encode(JSON.stringify(value)).length > 5 * 1024 * 1024;
+  const dropOutputs = new TextEncoder().encode(JSON.stringify(value)).length > MAX_DOCUMENT_BYTES;
   const cells = value.cells.map((source, index) => {
     if (!['code', 'markdown', 'raw'].includes(source.cell_type))
       throw Error(`Unknown cell type at cell ${index + 1}.`);
@@ -83,7 +84,10 @@ export function importIpynb(input) {
     return next;
   });
   r.kept.push('Cell kinds, ids, unknown notebook/cell metadata and attachments.');
-  if (dropOutputs) r.dropped.push('Embedded outputs omitted because the import exceeds 5 MiB.');
+  if (dropOutputs)
+    r.dropped.push(
+      `Embedded outputs omitted because the import exceeds ${mebibytes(MAX_DOCUMENT_BYTES)}.`,
+    );
   else if (cells.some(c => c.outputs.length))
     r.kept.push('Outputs displayed as imported (not yet run).');
   r.converted.push('Auto-run off for imported code.');
