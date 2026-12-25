@@ -55,14 +55,29 @@ Every refactor keeps the contracts in AGENTS.md and is behaviour-preserving: the
 
 ## Checks to prevent recurrence
 
-Candidates to evaluate (dev-time only; the shipped page stays build-free, and pins follow the
-offline and vendor rules):
+Surveyed 2026-12-24 by running each candidate on a formatted copy of `src/` and `scripts/`. All are
+exact-pinned dev tools; the shipped page stays build-free. They join `npm run check` or
+`npm run test:python`, both of which already gate deploy (finding 11).
 
-- a formatter in check mode (for example Prettier) for readable diffs;
-- copy/paste and duplicate-literal detection (for example jscpd, or an ESLint rule set);
-- module-boundary rules (for example dependency-cruiser): `ui/` and `formats/` may not write model
-  state, only `fragment-config.mjs` imports the vendored kit entry, and so on;
-- project lint rules for bypass patterns: literal kind comparisons outside the kind table, numeric
-  policy literals outside the policy module, assignments to `model.*`/`cell.status` outside the model;
-- Python lint (for example Ruff) for `src/py/`;
-- running the new checks from `npm run check`, which CI already runs before deploy (finding 11).
+| Need | Choice | Why | Finding it flags |
+| --- | --- | --- | --- |
+| Formatter | Prettier 3.10.3 (MIT, no dependencies) | Formats JS and CSS without changing the syntax tree | 9 |
+| Duplicate code | jscpd 5.4.4 (MIT, one native binary per platform) | Under 5 s; found 3 small clones (0.25% of lines) at 40 tokens / 4 lines | 1, 2 |
+| Module boundaries, bypass patterns, unused names | ESLint 10.17.0 core rules (MIT) | `no-restricted-imports` and `no-restricted-syntax` with a per-file owner; no plugins | 1, 3, 4, 5 |
+| Python lint and format | Ruff 0.17.8 (MIT), in `tests/requirements.txt` | One tool for both; the trial listed 62 lint findings in `src/py/` and `tests/` | 9 |
+
+Not chosen:
+
+- **dependency-cruiser 18.9.1**: only adds import-cycle detection over ESLint's rules, and the trial
+  found no cycles. Reconsider if one appears.
+- **Biome 2.6.12**: a second formatter and linter in one, but its restricted-syntax rules need GritQL
+  plugins, where ESLint takes plain selectors.
+- **A generic duplicate-literal rule**: it needs an ESLint plugin and mostly reports DOM and MIME
+  strings. The policy literals that matter are named one by one in the bypass rules instead.
+
+Rules to write, each with the owning module exempt:
+
+- only `fragment-config.mjs`, `ai.mjs`, `hashbin.mjs` and `python-sandbox.js` import the vendored kit;
+  `ui/` and `formats/` may not write model state;
+- no literal kind comparisons outside the kind table, policy literals outside the policy module, or
+  assignments to model settings, cells, revision or cell status outside the model.
